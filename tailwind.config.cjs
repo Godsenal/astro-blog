@@ -1,7 +1,7 @@
 const defaultTheme = require("tailwindcss/defaultTheme");
 
 module.exports = {
-  content: ["./src/**/*.{js,jsx,ts,tsx,astro}"],
+  content: ["./src/**/*.{ts,astro}"],
   plugins: [require("@tailwindcss/typography"), require("daisyui")],
   theme: {
     extend: {
