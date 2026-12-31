@@ -8,7 +8,7 @@
     "start": "astro dev",
     "build": "astro build",
     "check": "astro check",
-    "check:site": "node scripts/check-site.mjs",
+    "check:site": "node scripts/check-site.mjs && node scripts/check-links.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "sync": "astro sync"
