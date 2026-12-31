@@ -52,7 +52,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
         <div>
           <TagList tags={entry.data.tags || []} />
         </div>
-        <div class="text-sm flex justify-end items-center gap-1 text-primary">
+        <div class="text-sm flex justify-end items-center gap-1 text-green">
           <span>{entry.data.date}</span>
           <span>·</span>
           <span>
@@ -67,7 +67,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
     <div
       data-pagefind-body
       transition:name={`post-content-${entry.id}`}
-      class="prose prose-stone prose-lg max-w-full prose-a:link-secondary prose-headings:relative prose-pre:m-0 break-words text-inherit"
+      class="prose prose-lg max-w-full prose-headings:relative prose-pre:m-0 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none"
     >
       <Content />
     </div>
@@ -78,7 +78,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
     {
       prevPost && (
         <div class="flex-1">
-          <a class="btn btn-outline w-full" href={`/posts/${prevPost.id}`}>
+          <a class="btn w-full" href={`/posts/${prevPost.id}`}>
             <span class="line-clamp-2">
               {"<<"} {prevPost.data.title}
             </span>
@@ -89,7 +89,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
     {
       nextPost && (
         <div class="flex-1">
-          <a class="btn btn-outline w-full" href={`/posts/${nextPost.id}`}>
+          <a class="btn w-full" href={`/posts/${nextPost.id}`}>
             <span class="line-clamp-2">
               {nextPost.data.title} {">>"}
             </span>
@@ -98,7 +98,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
       )
     }
   </nav>
-  <div class="mt-10 p-4 bg-base-200 rounded-lg">
+  <div class="mt-10 p-4 bg-surface rounded-lg">
     <About align="end" />
   </div>
   <div class="mt-10">
@@ -107,10 +107,23 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 </PageLayout>
 
 <style is:global>
-  :not(pre) > code {
-    border-radius: 0.35rem !important;
-    background: oklch(var(--b3)) !important;
-    color: oklch(var(--bc)) !important;
+  .prose :not(pre) > code {
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  .astro-code span {
+    color: var(--shiki-light);
+  }
+
+  [data-theme="dark"] .astro-code span {
+    color: var(--shiki-dark);
+  }
+
+  /* github-dark의 주석 색은 대비가 3.3:1이라 읽기 어렵다. */
+  [data-theme="dark"] .astro-code span[style*="--shiki-dark:#6A737D"] {
+    color: var(--muted);
   }
 
   /* 
@@ -155,8 +168,8 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
   }
 
   .remark-code-title {
-    background: oklch(var(--b3));
-    color: oklch(var(--bc));
+    border-bottom: 1px solid var(--line);
+    background: var(--code);
     padding: 0.5rem 1rem;
     border-radius: 0.5rem 0.5rem 0 0;
     font-weight: bold;

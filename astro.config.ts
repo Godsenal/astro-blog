@@ -5,6 +5,7 @@ import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { customPlugin } from "./customRemarkPlugin";
 import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
 import { pagefindIntegration } from "./pagefindIntegration";
 
 // https://astro.build/config
@@ -15,6 +16,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true },
   integrations: [sitemap(), pagefindIntegration()],
   vite: {
+    plugins: [tailwindcss()],
     build: {
       // 정하지 않으면 최신 브라우저만 보고 -webkit-backdrop-filter 같은 접두사를 지운다.
       cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
@@ -33,7 +35,8 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      theme: "one-dark-pro",
+      themes: { light: "github-light-high-contrast", dark: "github-dark" },
+      defaultColor: false,
       wrap: true,
     },
   },
