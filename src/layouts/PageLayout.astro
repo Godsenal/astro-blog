@@ -14,6 +14,7 @@ type Props = {
   article?: boolean;
   image?: string;
   noindex?: boolean;
+  legacy?: boolean;
 };
 
 const SiteName = "Godsenal";
@@ -25,6 +26,7 @@ const {
   article,
   image = "/og-image.png",
   noindex = false,
+  legacy = false,
 } = Astro.props;
 
 const { pathname } = Astro.url;
@@ -32,7 +34,7 @@ const canonicalUrl = new URL(pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 ---
 
-<html lang="ko">
+<html lang="ko" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -89,43 +91,43 @@ const imageUrl = new URL(image, Astro.site).href;
 
       gtag("config", "G-NE3EQNJ69F");
     </script>
+    <script is:inline>
+      (() => {
+        // 저장값이 없으면 시스템 설정을 따른다.
+        const applyTheme = (doc) => {
+          let theme;
+          try {
+            theme = localStorage.getItem("theme");
+          } catch {}
+          if (theme !== "dark" && theme !== "light") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          doc.documentElement.dataset.theme = theme;
+        };
+        applyTheme(document);
+        document.addEventListener("astro:before-swap", (event) =>
+          applyTheme(event.newDocument)
+        );
+      })();
+    </script>
     <ClientRouter fallback="none" />
   </head>
 
   <body>
     <Header pathname={pathname} />
     <Search />
-    <div class="max-w-screen-sm sm:mx-auto mx-5">
-      <article class="pt-10 pb-20">
+    {
+      legacy ? (
+        <div class="wrap">
+          <article class="legacy">
+            <slot />
+          </article>
+        </div>
+      ) : (
         <slot />
-      </article>
-    </div>
-    <script is:inline>
-      const setDarkMode = () => {
-        const theme = (() => {
-          if (
-            typeof localStorage !== "undefined" &&
-            localStorage.getItem("theme")
-          ) {
-            return localStorage.getItem("theme") || "dark";
-          }
-          if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-            return "dark";
-          }
-          return "light";
-        })();
-        const isDarkTheme = theme === "dark";
-
-        document.documentElement.setAttribute(
-          "data-theme",
-          isDarkTheme ? "dark" : "light"
-        );
-
-        window.localStorage.setItem("theme", theme);
-      };
-
-      setDarkMode();
-      document.addEventListener("astro:after-swap", setDarkMode);
-    </script>
+      )
+    }
   </body>
 </html>

@@ -8,7 +8,7 @@ import Hero from "@components/Hero.astro";
 const postEntries = getSortedPost(await getCollection("post")).slice(0, 5);
 ---
 
-<PageLayout>
+<PageLayout legacy>
   <main>
     <div class="pb-10">
       <Hero />
