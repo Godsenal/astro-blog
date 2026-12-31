@@ -332,6 +332,13 @@ const near = [
     line-height: var(--text-body--line-height);
   }
 
+  /* 한 단일 때는 본문이 목차 아래에서 바로 시작한다. */
+  @media (max-width: 1023px) {
+    .prose {
+      margin-top: 0;
+    }
+  }
+
   .prose > :first-child {
     margin-top: 0;
   }
@@ -494,7 +501,7 @@ const near = [
   }
 
   .prose blockquote + * {
-    margin-top: 1.5em;
+    margin-top: 1.15em;
   }
 
   .prose blockquote > * + * {
