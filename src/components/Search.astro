@@ -1,0 +1,195 @@
+<dialog
+  id="search-dialog"
+  aria-label="글 검색"
+  class="mt-[60px] w-[calc(100%-2.5rem)] max-w-[560px] rounded-md bg-base-100 p-0 text-inherit shadow-lg backdrop:bg-black/75"
+>
+  <div class="flex items-center gap-2 p-3">
+    <input
+      id="search-input"
+      type="text"
+      enterkeyhint="search"
+      class="input input-bordered w-full"
+      aria-label="글 검색"
+      placeholder="글 검색"
+      autocomplete="off"
+      autofocus
+    />
+    <form method="dialog">
+      <button class="btn btn-ghost whitespace-nowrap">닫기</button>
+    </form>
+  </div>
+  <p id="search-status" role="status" class="px-4 pb-4 empty:hidden"></p>
+  <div id="search-error" class="px-4 pb-4" hidden>
+    <button id="search-retry" type="button" class="btn btn-outline">
+      다시 시도
+    </button>
+  </div>
+  <ul id="search-results" class="max-h-[60vh] overflow-y-auto pb-2 empty:hidden">
+  </ul>
+</dialog>
+
+<style is:global>
+  html:has(#search-dialog[open]) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  type PagefindResult = { url: string; excerpt: string; meta: { title: string } };
+  type PagefindResponse = { results: { data: () => Promise<PagefindResult> }[] };
+  type Pagefind = {
+    debouncedSearch: (term: string) => Promise<PagefindResponse | null>;
+    search: (term: string) => Promise<PagefindResponse>;
+  };
+
+  const MAX_RESULTS = 10;
+
+  let loading: Promise<Pagefind> | undefined;
+  let failedLoads = 0;
+  let latestSearch = 0;
+
+  // 실패한 모듈은 브라우저가 기억할 수 있어, 다시 시도할 때는 주소를 바꿔 새로 받는다.
+  const loadPagefind = () => {
+    const url = `/pagefind/pagefind.js${failedLoads ? `?retry=${failedLoads}` : ""}`;
+    loading ??= import(/* @vite-ignore */ url) as Promise<Pagefind>;
+    return loading;
+  };
+
+  const fetchOk = async (url: string) => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${response.status} ${url}`);
+    return response;
+  };
+
+  // Pagefind는 색인 조각을 못 받아도 결과 0개를 돌려주므로, 조각을 직접 확인한다.
+  const assertIndexReachable = async () => {
+    const chunks: string[] = await (
+      await fetchOk("/pagefind/index-chunks.json")
+    ).json();
+    await Promise.all(chunks.map(fetchOk));
+  };
+
+  // 화면 전환 때 body가 통째로 바뀌므로 요소는 쓸 때마다 다시 찾는다.
+  const find = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
+  const getDialog = () => find<HTMLDialogElement>("search-dialog");
+  const getInput = () => find<HTMLInputElement>("search-input");
+  const getLinks = () => [
+    ...find("search-results").querySelectorAll<HTMLAnchorElement>("a"),
+  ];
+
+  const show = (status: string, items: HTMLElement[] = [], failed = false) => {
+    find("search-status").textContent = status;
+    find("search-error").hidden = !failed;
+    find("search-results").replaceChildren(...items);
+  };
+
+  const createItem = ({ url, excerpt, meta }: PagefindResult) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    const title = document.createElement("div");
+    const text = document.createElement("p");
+
+    link.href = url;
+    link.className =
+      "block px-4 py-3 hover:bg-base-200 focus:bg-base-200 focus:outline-none";
+    title.className = "font-bold";
+    title.textContent = meta.title;
+    text.className =
+      "mt-1 line-clamp-2 text-sm [&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-primary";
+    // excerpt는 Pagefind가 이스케이프한 본문에 <mark>만 더한 값이다.
+    text.innerHTML = excerpt;
+
+    link.append(title, text);
+    item.append(link);
+    return item;
+  };
+
+  const search = async () => {
+    const id = ++latestSearch;
+    const term = getInput().value.trim();
+    if (!term) return show("");
+
+    try {
+      const pagefind = await loadPagefind();
+      let response = await pagefind.debouncedSearch(term);
+      if (!response || id !== latestSearch) return;
+
+      if (response.results.length === 0) {
+        await assertIndexReachable();
+        response = await pagefind.search(term);
+      }
+
+      const results = await Promise.all(
+        response.results.slice(0, MAX_RESULTS).map((result) => result.data())
+      );
+      if (id !== latestSearch) return;
+
+      const total = response.results.length;
+      if (total === 0) return show(`'${term}'에 맞는 글이 없습니다.`);
+      show(
+        total > MAX_RESULTS
+          ? `글 ${total}개 중 ${MAX_RESULTS}개를 보여 줍니다.`
+          : `글 ${total}개`,
+        results.map(createItem)
+      );
+    } catch (error) {
+      if (id !== latestSearch) return;
+      console.error(error);
+      loading = undefined;
+      failedLoads += 1;
+      show("검색을 불러오지 못했습니다.", [], true);
+    }
+  };
+
+  const open = () => {
+    const dialog = getDialog();
+    if (dialog.open) return;
+    dialog.showModal();
+    getInput().select();
+  };
+
+  const moveFocus = (step: 1 | -1) => {
+    const stops = [getInput(), ...getLinks()];
+    const index = stops.indexOf(document.activeElement as HTMLInputElement);
+    stops[Math.min(Math.max(index + step, 0), stops.length - 1)]?.focus();
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    if (target.closest("#search-button")) open();
+    else if (target.closest("#search-retry")) search();
+    else if (target === getDialog() || target.closest("#search-results a")) {
+      getDialog().close();
+    }
+  });
+
+  document.addEventListener("input", (event) => {
+    if (event.target === getInput()) search();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+
+    if (getDialog().open) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        moveFocus(event.key === "ArrowDown" ? 1 : -1);
+      } else if (event.key === "Enter" && event.target === getInput()) {
+        getLinks()[0]?.click();
+      }
+      return;
+    }
+
+    const isTyping = (event.target as Element).closest?.(
+      "input, textarea, select, [contenteditable]"
+    );
+    const isShortcut =
+      (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) ||
+      (event.key === "/" && !isTyping);
+    if (isShortcut) {
+      event.preventDefault();
+      open();
+    }
+  });
+</script>
