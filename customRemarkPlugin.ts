@@ -15,10 +15,15 @@ export const customPlugin: RemarkPlugin = () => {
         ? `${splittedText.slice(0, PRUNE_LENGTH)}...`
         : splittedText;
 
+    // 홈의 최신 글은 첫 문단을 자르지 않고 보여 준다.
+    const firstParagraph = tree.children.find((node) => node.type === "paragraph");
+    const lead = (firstParagraph && toString(firstParagraph).trim()) || excerpt;
+
     data.astro!.frontmatter = {
       ...data.astro!.frontmatter,
       minutesRead: readingTime.minutes,
       excerpt: excerpt,
+      lead,
     };
   };
 };

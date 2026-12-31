@@ -1,8 +1,60 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
-import AboutCard from "@/components/About.astro";
+import NamedPage from "@components/NamedPage.astro";
 ---
 
-<PageLayout legacy title="About">
-  <AboutCard />
+<PageLayout title="About">
+  <NamedPage name="소개">
+    <img src="/me.webp" alt="Godsenal 프로필 사진" width="160" height="160" />
+    <p>
+      안녕하세요. Godsenal 입니다.<br />열심히 공부하고 개발하며 얻는 것들을 이
+      사이트에 정리하고 있습니다.
+    </p>
+    <div class="links">
+      <a href="https://github.com/godsenal">GitHub</a>
+      <a href="https://www.linkedin.com/in/taehee-lee-106b83116">LinkedIn</a>
+    </div>
+  </NamedPage>
 </PageLayout>
+
+<style>
+  img {
+    width: 160px;
+    height: 160px;
+    margin-bottom: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  p {
+    margin-bottom: 16px;
+    font-size: 22px;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 18px;
+    color: var(--green);
+  }
+
+  @media (max-width: 759px) {
+    img {
+      width: 120px;
+      height: 120px;
+    }
+
+    p {
+      font-size: 20px;
+    }
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+type Props = {
+  /** 화면 이름. 없으면 왼쪽 열에 slot="side"를 둔다. */
+  name?: string;
+};
+
+const { name } = Astro.props;
+---
+
+<main class="wrap page">
+  {
+    name ? (
+      <h1 class:list={["big", name.length > 6 && "long"]}>{name}</h1>
+    ) : (
+      <slot name="side" />
+    )
+  }
+  <div>
+    <slot />
+  </div>
+</main>
+
+<style>
+  /* 홈의 연도 자리에 화면 이름이 온다. */
+  .page {
+    display: grid;
+    grid-template-columns: calc(var(--half) * 2 + 40px) minmax(0, 1fr);
+    align-items: start;
+    padding: 64px 0 120px;
+  }
+
+  .big {
+    position: sticky;
+    top: 112px;
+    margin: -13px 0 0 -0.04em;
+    padding-right: 24px;
+    font-size: var(--text-page);
+    font-weight: var(--text-page--font-weight);
+    line-height: var(--text-page--line-height);
+    letter-spacing: var(--text-page--letter-spacing);
+  }
+
+  .big.long {
+    margin-top: -6px;
+    font-size: var(--text-page-long);
+    line-height: var(--text-page-long--line-height);
+  }
+
+  @media (max-width: 759px) {
+    .page {
+      display: block;
+      padding: 36px 0 80px;
+    }
+
+    .big,
+    .big.long {
+      position: static;
+      margin: 0 0 40px;
+      padding: 0;
+    }
+  }
+</style>

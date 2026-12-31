@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { parseDate } from "@utils/post";
+
+type Props = { posts: CollectionEntry<"post">[] };
+
+const posts = Astro.props.posts.map((post) => ({
+  ...post,
+  ...parseDate(post.data.date),
+}));
+const years = [...new Set(posts.map(({ year }) => year))];
+---
+
+{
+  years.map((year) => (
+    <section class="group">
+      <h2>{year}</h2>
+      <ol>
+        {posts
+          .filter((post) => post.year === year)
+          .map((post) => (
+            <li>
+              <a href={`/posts/${post.id}/`}>
+                <time datetime={post.data.date}>
+                  {post.month}월 {post.day}일
+                </time>
+                <span>{post.data.title}</span>
+              </a>
+            </li>
+          ))}
+      </ol>
+    </section>
+  ))
+}
+
+<style>
+  .group + .group {
+    margin-top: 52px;
+  }
+
+  h2 {
+    margin: 0 0 14px -0.05em;
+    font-size: var(--text-group-year);
+    font-weight: var(--text-group-year--font-weight);
+    line-height: var(--text-group-year--line-height);
+    letter-spacing: var(--text-group-year--letter-spacing);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .group:first-child h2 {
+    margin-top: -1px;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    padding: 9px 0;
+    font-size: var(--text-row);
+    line-height: var(--text-row--line-height);
+  }
+
+  span {
+    font-weight: var(--text-row--font-weight);
+  }
+
+  time {
+    font-size: 16px;
+    line-height: 28px;
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    a:hover span {
+      color: var(--green);
+    }
+  }
+
+  @media (max-width: 759px) {
+    a {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+
+    time {
+      line-height: 26px;
+    }
+  }
+</style>

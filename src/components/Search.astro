@@ -1,32 +1,245 @@
-<dialog
-  id="search-dialog"
-  aria-label="글 검색"
-  class="mx-auto mt-[60px] w-[calc(100%-2.5rem)] max-w-[560px] rounded-md bg-bg p-0 text-inherit shadow-lg backdrop:bg-black/75"
->
-  <div class="flex items-center gap-2 p-3">
-    <input
-      id="search-input"
-      type="text"
-      enterkeyhint="search"
-      class="h-12 w-full rounded-lg border border-line px-4"
-      aria-label="글 검색"
-      placeholder="글 검색"
-      autocomplete="off"
-      autofocus
-    />
-    <form method="dialog">
-      <button class="h-12 rounded-lg px-4 text-sm font-semibold whitespace-nowrap hover:bg-surface">닫기</button>
-    </form>
+<dialog id="search-dialog" aria-label="글 검색">
+  <div class="wrap find">
+    <div class="bar" role="search">
+      <input
+        id="search-input"
+        type="text"
+        enterkeyhint="search"
+        aria-label="글 검색"
+        placeholder="글 검색"
+        autocomplete="off"
+        autofocus
+      />
+      <form method="dialog">
+        <button class="close" aria-label="검색 닫기">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <p id="search-status" role="status" class="sr-only"></p>
+    <p id="search-loading" class="loading" hidden>찾는 중…</p>
+    <ol id="search-results" class="hits"></ol>
+    <button id="search-more" class="more" type="button" hidden>더 보기</button>
+    <div id="search-empty" class="note" hidden>
+      <p></p>
+      <div class="links">
+        <a href="/">전체 글</a>
+        <a href="/tags/">태그</a>
+      </div>
+    </div>
+    <div id="search-error" class="note" hidden>
+      <p>검색을 불러오지 못했습니다.</p>
+      <button id="search-retry" class="retry" type="button">다시 시도</button>
+    </div>
   </div>
-  <p id="search-status" role="status" class="px-4 pb-4 empty:hidden"></p>
-  <div id="search-error" class="px-4 pb-4" hidden>
-    <button id="search-retry" type="button" class="btn">
-      다시 시도
-    </button>
-  </div>
-  <ul id="search-results" class="max-h-[60vh] overflow-y-auto pb-2 empty:hidden">
-  </ul>
 </dialog>
+
+<style>
+  dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .find {
+    padding-bottom: 120px;
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 28px 0 14px;
+    border-bottom: 2px solid var(--ink);
+    background: var(--bg);
+  }
+
+  .bar:has(input:focus-visible) {
+    border-color: var(--green);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-size: var(--text-search);
+    font-weight: var(--text-search--font-weight);
+    line-height: var(--text-search--line-height);
+    letter-spacing: var(--text-search--letter-spacing);
+    appearance: none;
+    outline: 0;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+  }
+
+  .close svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  .loading {
+    padding-top: 38px;
+    color: var(--muted);
+  }
+
+  .hits {
+    padding-top: 22px;
+  }
+
+  .hits:empty {
+    display: none;
+  }
+
+  .hits :global(a) {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    padding: 16px 0;
+  }
+
+  .hits :global(time) {
+    font-size: 16px;
+    line-height: 30px;
+    color: var(--muted);
+  }
+
+  .hits :global(strong) {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .hits :global(p) {
+    margin-top: 2px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* 찾은 말은 색이 아니라 굵기로 표시한다. */
+  .hits :global(mark) {
+    background: none;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .hits :global(a:hover strong) {
+      color: var(--green);
+    }
+  }
+
+  .more {
+    min-height: 48px;
+    margin: 12px 0 0 200px;
+    font-size: 18px;
+    color: var(--green);
+  }
+
+  .note {
+    padding-top: 48px;
+  }
+
+  .note p {
+    margin-bottom: 12px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 18px;
+    color: var(--green);
+  }
+
+  .retry {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 759px) {
+    .bar {
+      padding: 12px 0 8px;
+    }
+
+    input {
+      height: 48px;
+    }
+
+    .hits :global(a) {
+      display: block;
+      padding: 14px 0;
+    }
+
+    .hits :global(time) {
+      line-height: 1.5;
+    }
+
+    .hits :global(strong) {
+      font-size: 18px;
+    }
+
+    .more {
+      margin-left: 0;
+    }
+
+    .note p {
+      font-size: 21px;
+    }
+  }
+</style>
 
 <style is:global>
   html:has(#search-dialog[open]) {
@@ -35,7 +248,11 @@
 </style>
 
 <script>
-  type PagefindResult = { url: string; excerpt: string; meta: { title: string } };
+  type PagefindResult = {
+    url: string;
+    excerpt: string;
+    meta: { title: string; date?: string };
+  };
   type PagefindResponse = { results: { data: () => Promise<PagefindResult> }[] };
   type Pagefind = {
     init: () => Promise<void>;
@@ -45,10 +262,13 @@
   };
 
   const TIMEOUT_MS = 10_000;
+  const PAGE_SIZE = 10;
 
   let loading: Promise<Pagefind> | undefined;
   let failedLoads = 0;
   let latestSearch = 0;
+  let found: PagefindResponse["results"] = [];
+  let shown = 0;
 
   // 실패한 모듈은 브라우저가 기억할 수 있어, 다시 시도할 때는 주소를 바꿔 새로 받는다.
   const loadPagefind = () => {
@@ -96,31 +316,60 @@
     ...find("search-results").querySelectorAll<HTMLAnchorElement>("a"),
   ];
 
-  const show = (status: string, items: HTMLElement[] = [], failed = false) => {
+  type View = "idle" | "loading" | "results" | "empty" | "error";
+
+  const show = (view: View, status = "") => {
     find("search-status").textContent = status;
-    find("search-error").hidden = !failed;
-    find("search-results").replaceChildren(...items);
+    find("search-loading").hidden = view !== "loading";
+    find("search-empty").hidden = view !== "empty";
+    find("search-error").hidden = view !== "error";
+    if (view !== "results") {
+      find("search-results").replaceChildren();
+      find("search-more").hidden = true;
+    }
+  };
+
+  const formatDate = (date = "") => {
+    const [year, month, day] = date.split("-").map(Number);
+    return year ? `${year}년 ${month}월 ${day}일` : "";
   };
 
   const createItem = ({ url, excerpt, meta }: PagefindResult) => {
     const item = document.createElement("li");
     const link = document.createElement("a");
-    const title = document.createElement("div");
+    const time = document.createElement("time");
+    const body = document.createElement("div");
+    const title = document.createElement("strong");
     const text = document.createElement("p");
 
     link.href = url;
-    link.className =
-      "block px-4 py-3 hover:bg-surface focus:bg-surface focus:outline-hidden";
-    title.className = "font-bold";
+    time.dateTime = meta.date ?? "";
+    time.textContent = formatDate(meta.date);
     title.textContent = meta.title;
-    text.className =
-      "mt-1 line-clamp-2 text-sm [&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-green";
     // excerpt는 Pagefind가 이스케이프한 본문에 <mark>만 더한 값이다.
     text.innerHTML = excerpt;
 
-    link.append(title, text);
+    body.append(title, text);
+    link.append(time, body);
     item.append(link);
     return item;
+  };
+
+  // 다음 묶음을 받아 붙이고 그 첫 항목의 순서를 돌려준다. 더 새로운 검색이 시작됐으면 false
+  const showMore = async (id: number, replace = false) => {
+    const first = shown;
+    const next = found.slice(first, first + PAGE_SIZE);
+    // 기다리는 동안 다시 눌려도 같은 묶음을 두 번 붙이지 않게 먼저 늘린다.
+    shown += next.length;
+    const items = await withTimeout(
+      Promise.all(next.map((result) => result.data()))
+    );
+    if (id !== latestSearch) return false;
+    const list = find("search-results");
+    if (replace) list.replaceChildren(...items.map(createItem));
+    else list.append(...items.map(createItem));
+    find("search-more").hidden = shown >= found.length;
+    return first;
   };
 
   // 더 새로운 검색이 시작됐으면 null
@@ -133,30 +382,52 @@
       await assertIndexReachable();
       response = await pagefind.search(term);
     }
-
-    const items = await Promise.all(
-      response.results.map((result) => result.data())
-    );
-    return items;
+    return response.results;
   };
 
   const search = async () => {
     const id = ++latestSearch;
     const term = getInput().value.trim();
-    if (!term) return show("");
-    if (getLinks().length === 0) show("찾는 중…");
+    if (!term) return show("idle");
+    if (getLinks().length === 0) show("loading", "찾는 중…");
 
     const current = loadPagefind();
     try {
-      const items = await withTimeout(fetchResults(current, term));
-      if (!items || id !== latestSearch) return;
-      if (items.length === 0) return show(`'${term}'에 맞는 글이 없습니다.`);
-      show(`글 ${items.length}개`, items.map(createItem));
+      const results = await withTimeout(fetchResults(current, term));
+      if (!results || id !== latestSearch) return;
+      if (results.length === 0) {
+        const message = `‘${term}’ 검색 결과가 없습니다.`;
+        find("search-empty").querySelector("p")!.textContent = message;
+        return show("empty", message);
+      }
+      found = results;
+      shown = 0;
+      if ((await showMore(id, true)) === false) return;
+      show("results", `글 ${results.length}개`);
     } catch (error) {
       if (id !== latestSearch) return;
       console.error(error);
       resetPagefind(current);
-      show("검색을 불러오지 못했습니다.", [], true);
+      show("error", "검색을 불러오지 못했습니다.");
+    }
+  };
+
+  const more = async () => {
+    const id = latestSearch;
+    const button = find<HTMLButtonElement>("search-more");
+    if (button.disabled) return;
+    button.disabled = true;
+    const current = loadPagefind();
+    try {
+      const first = await showMore(id);
+      if (first !== false) getLinks()[first]?.focus();
+    } catch (error) {
+      if (id !== latestSearch) return;
+      console.error(error);
+      resetPagefind(current);
+      show("error", "검색을 불러오지 못했습니다.");
+    } finally {
+      button.disabled = false;
     }
   };
 
@@ -173,18 +444,20 @@
   };
 
   const moveFocus = (step: 1 | -1) => {
-    const stops = [getInput(), ...getLinks()];
-    const index = stops.indexOf(document.activeElement as HTMLInputElement);
+    const more = find("search-more");
+    const stops = [getInput(), ...getLinks(), ...(more.hidden ? [] : [more])];
+    const index = stops.indexOf(document.activeElement as HTMLElement);
     stops[Math.min(Math.max(index + step, 0), stops.length - 1)]?.focus();
   };
 
   document.addEventListener("click", (event) => {
     const target = event.target as Element;
-    if (target.closest("#search-button")) open();
-    else if (target.closest("#search-retry")) search();
-    else if (target === getDialog() || target.closest("#search-results a")) {
-      getDialog().close();
-    }
+    if (target.closest("#search-button, [data-search-open]")) open();
+    else if (target.closest("#search-retry")) {
+      search();
+      getInput().focus();
+    } else if (target.closest("#search-more")) more();
+    else if (target.closest("#search-dialog a")) getDialog().close();
   });
 
   document.addEventListener("input", (event) => {

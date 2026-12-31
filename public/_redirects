@@ -1,3 +1,7 @@
 # development 카테고리를 dev로 합쳤다
 /categories/development /categories/dev/ 301
 /categories/development/ /categories/dev/ 301
+
+# 글 목록이 한 화면이 되어 둘째 쪽이 없어졌다
+/blog/2 /blog/ 301
+/blog/2/ /blog/ 301

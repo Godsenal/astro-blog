@@ -1,8 +1,9 @@
 ---
-import SimplePostList from "@components/SimplePostList.astro";
+import NamedPage from "@components/NamedPage.astro";
+import PostGroups from "@components/PostGroups.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import { getAllTagsWithCount, getSortedPost } from "@utils/post";
-import type { InferStaticPathsProps, UnWrap } from "@utils/type";
+import type { InferStaticPathsProps } from "@utils/type";
 import { getCollection } from "astro:content";
 
 export const getStaticPaths = async () => {
@@ -28,7 +29,8 @@ const { posts } = Astro.props;
 const PageTitle = `Tag: ${tag}`;
 ---
 
-<PageLayout legacy title={PageTitle}>
-  <h1 class="title">{PageTitle}</h1>
-  <SimplePostList posts={posts} />
+<PageLayout title={PageTitle}>
+  <NamedPage name={tag}>
+    <PostGroups posts={posts} />
+  </NamedPage>
 </PageLayout>

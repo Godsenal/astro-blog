@@ -1,25 +1,15 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
+import NamedPage from "@components/NamedPage.astro";
+import CountList from "@components/CountList.astro";
 import { getAllTagsWithCount } from "@utils/post";
 import { getCollection } from "astro:content";
 
 const tags = getAllTagsWithCount(await getCollection("post"));
 ---
 
-<PageLayout legacy title="Tags">
-  <div>
-    <h1 class="title">Tags</h1>
-    <div class="mt-5 inline-flex gap-3 flex-wrap">
-      {
-        tags.map(([tag, count]) => (
-          <a
-            class="bg-green text-bg rounded-full font-bold px-2 py-1"
-            href={`/tags/${tag}`}
-          >
-            {tag} ({count})
-          </a>
-        ))
-      }
-    </div>
-  </div>
+<PageLayout title="Tags">
+  <NamedPage name="태그">
+    <CountList items={tags} href={(tag) => `/tags/${tag}/`} groupSingles />
+  </NamedPage>
 </PageLayout>

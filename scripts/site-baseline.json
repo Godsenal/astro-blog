@@ -2,8 +2,6 @@
   "sitemap": [
     "https://godsenal.com/",
     "https://godsenal.com/about/",
-    "https://godsenal.com/blog/",
-    "https://godsenal.com/blog/2/",
     "https://godsenal.com/categories/",
     "https://godsenal.com/categories/aws/",
     "https://godsenal.com/categories/blog/",
@@ -72,8 +70,6 @@
   ],
   "pages": {
     "/about/": [],
-    "/blog/2/": [],
-    "/blog/": [],
     "/categories/aws/": [],
     "/categories/blog/": [],
     "/categories/dev/": [],
