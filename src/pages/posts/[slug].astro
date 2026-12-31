@@ -517,6 +517,8 @@ const near = [
     border-collapse: collapse;
     font-size: 16px;
     line-height: 1.5;
+    /* anywhere는 열을 글자 하나 폭까지 줄여 영어 단어를 끊는다. */
+    overflow-wrap: break-word;
   }
 
   .prose th {
@@ -530,6 +532,7 @@ const near = [
   }
 
   .prose :is(th, td) {
+    max-width: 320px;
     padding: 11px 16px 11px 0;
     vertical-align: top;
   }

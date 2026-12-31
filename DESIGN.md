@@ -28,7 +28,7 @@
 
 ## 글자
 
-본문과 화면은 Pretendard Variable, 코드는 JetBrains Mono(합자 끔)다. 고정폭은 코드에만 쓴다. 숫자는 `tabular-nums`. 한글은 `word-break: keep-all; overflow-wrap: anywhere`, 제목은 `text-wrap: balance`.
+본문과 화면은 Pretendard Variable, 코드는 JetBrains Mono(합자 끔)다. 고정폭은 코드에만 쓴다. 숫자는 `tabular-nums`. 한글은 `word-break: keep-all; overflow-wrap: anywhere`(표는 `break-word`), 제목은 `text-wrap: balance`.
 
 | 역할 | 760px 이상 | 759px 이하 | 굵기 / 행간 / 자간 |
 |---|---|---|---|
@@ -90,6 +90,7 @@
 - 목차가 비는 글(본문 제목이 없는 글)에서는 목차를 그리지 않는다.
 - 본문에 `#` 제목이 있는 글 8개는 **글 파일을 고치지 않고 렌더링할 때 본문 제목을 전부 한 단계 내린다**(`#`→h2, `##`→h3, `###`→h4). 앵커 id를 만든 뒤에 내려 주소를 지키고, 목차의 단계도 똑같이 내린다. 나머지 글은 그대로 둔다. 한 화면의 h1은 글 제목 하나다.
 - "debounce와 throttle"은 본문 첫 제목이 글 제목과 같아 작은 크기로 한 번 더 나온다. 글 파일을 고치지 않는 원칙에 따라 그대로 둔다.
+- 표는 영어 단어를 끊지 않고 넘치면 표 틀(`.tbl`) 안에서 스크롤한다. 긴 URL이 표를 벌리지 않게 칸이 요구하는 폭은 320px까지다.
 - 코드는 줄바꿈하지 않고 넘치면 블록 안에서 스크롤한다. 넘치는 블록과 표는 키보드로도 스크롤할 수 있게 `tabindex="0"`을 준다.
 - 앵커로 이동했을 때 헤더에 가리지 않게 `scroll-padding-top` 96px(모바일 76px).
 - 이전 글은 더 오래된 글(왼쪽), 다음 글은 더 새 글(오른쪽)이다. 예전 사이트와 반대다.
