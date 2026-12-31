@@ -8,7 +8,7 @@ categories:
   - dev
 ---
 
-스크롤이 특정 포지션을 지나갔을 때 아이템을 추가로 로드하는 인피니트 스크롤을 최근에는 [Intersection Observer]([https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_AP](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)I) 를 이용해 구현했다. 이전에 scrollTop 같은 속성을 이용하는 것보다 훨씬 편하다. 물론 polyfill을 사용해야 하지만 모던 웹브라우저 대부분은 지원하고 있다.
+스크롤이 특정 포지션을 지나갔을 때 아이템을 추가로 로드하는 인피니트 스크롤을 최근에는 [Intersection Observer](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) 를 이용해 구현했다. 이전에 scrollTop 같은 속성을 이용하는 것보다 훨씬 편하다. 물론 polyfill을 사용해야 하지만 모던 웹브라우저 대부분은 지원하고 있다.
 
 Intersection Observer를 커스텀 hook으로 만들어 사용해보면서 이 API의 속성과 hook을 좀 더 이해해보자!
 
