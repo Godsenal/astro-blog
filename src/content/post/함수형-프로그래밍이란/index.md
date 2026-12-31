@@ -2,7 +2,7 @@
 title: 함수형 프로그래밍이란?
 date: "2018-07-16"
 categories:
-  - development
+  - dev
 tags:
   - functional programming
   - javascript
