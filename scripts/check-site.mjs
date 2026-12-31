@@ -80,6 +80,41 @@ for (const [path, html] of Object.entries(pages)) {
   }
 }
 
+for (const [path, html] of Object.entries(pages)) {
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  if (!canonical || !sitemap.includes(canonical)) {
+    problems.push(`canonical 이 사이트맵 주소와 다름: ${path} → ${canonical}`);
+  }
+}
+
+const readDist = (file) => {
+  const path = join(dist, file);
+  if (existsSync(path)) return readFileSync(path, "utf8");
+  problems.push(`파일 없음: ${file}`);
+  return "";
+};
+
+const notFound = readDist("404.html");
+if (!notFound.includes('content="noindex"')) {
+  problems.push("404.html 에 noindex 가 없음");
+}
+if (!readDist("robots.txt").includes("/sitemap-index.xml")) {
+  problems.push("robots.txt 에 사이트맵 주소가 없음");
+}
+
+const feedLinks = [
+  ...readDist("rss.xml").matchAll(/<item>.*?<link>([^<]*)<\/link>/gs),
+].map((match) => match[1]);
+for (const url of sitemap.filter((url) => url.includes("/posts/"))) {
+  if (!feedLinks.includes(url)) problems.push(`RSS 에 없는 글: ${url}`);
+}
+
+for (const html of [notFound, ...Object.values(pages)]) {
+  for (const [, href] of html.matchAll(/<link rel="icon"[^>]*href="([^"]*)"/g)) {
+    if (!existsSync(join(dist, href))) problems.push(`없는 favicon: ${href}`);
+  }
+}
+
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error(`\n문제 ${problems.length}건`);

@@ -1,6 +1,6 @@
 ---
 import Header from "@/components/Header";
-import { Algolia } from "@constants/config";
+import { Algolia, SITE } from "@constants/config";
 import "@/styles/base.css";
 import DocSearch from "@components/DocSearch";
 import { ViewTransitions } from "astro:transitions";
@@ -9,9 +9,9 @@ type Props = {
   title?: string;
   keywords?: string;
   description?: string;
-  url?: string;
   article?: boolean;
   image?: string;
+  noindex?: boolean;
 };
 
 const SiteName = "Godsenal";
@@ -20,12 +20,14 @@ const {
   title = "",
   keywords,
   description = `Godsenal's blog`,
-  url,
   article,
   image = "/og-image.png",
+  noindex = false,
 } = Astro.props;
 
 const { pathname } = Astro.url;
+const canonicalUrl = new URL(pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 ---
 
 <html lang="ko">
@@ -33,27 +35,46 @@ const { pathname } = Astro.url;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {
-      [32, 48, 64, 72, 96, 128, 144, 152, 192, 384, 512].map((size) => (
+      [48, 72, 96, 144, 192, 256, 384, 512].map((size) => (
         <link
           rel="icon"
           type="image/png"
           sizes={`${size}x${size}`}
-          href={`/favicon-${size}x${size}.png`}
+          href={`/icons/icon-${size}x${size}.png`}
         />
       ))
+    }
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/favicon-32x32.png"
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href="/rss.xml"
+    />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonicalUrl} />
+      )
     }
     <title>{[title, SiteName].filter(Boolean).join(" | ")}</title>
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
-    {url && <meta property="og:url" content={url} />}
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     {article && <meta property="og:type" content="article" />}
     {title && <meta property="og:title" content={title} />}
     {description && <meta property="og:description" content={description} />}
-    {image && <meta property="og:image" content={image} />}
+    <meta property="og:image" content={imageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     {title && <meta name="twitter:title" content={title} />}
     {description && <meta name="twitter:description" content={description} />}
-    {image && <meta name="twitter:image" content={image} />}
+    <meta name="twitter:image" content={imageUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
