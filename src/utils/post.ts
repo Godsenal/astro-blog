@@ -1,9 +1,14 @@
-import type { CollectionEntry } from "astro:content";
+import { render, type CollectionEntry } from "astro:content";
+
+// 컬렉션이 주는 순서는 보장되지 않으므로, 순위가 같은 항목은 글자순으로 고정한다.
+const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 export const getSortedPost = (posts: CollectionEntry<"post">[]) => {
-  return [...posts].sort((a, b) => {
-    return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-  });
+  return [...posts].sort(
+    (a, b) =>
+      new Date(b.data.date).getTime() - new Date(a.data.date).getTime() ||
+      compareText(a.id, b.id)
+  );
 };
 
 const getSortedCountList = (key: string[]) => {
@@ -15,7 +20,7 @@ const getSortedCountList = (key: string[]) => {
       }),
       {} as Record<string, number>
     )
-  ).sort((a, b) => b[1] - a[1]);
+  ).sort((a, b) => b[1] - a[1] || compareText(a[0], b[0]));
 };
 
 export const getAllTagsWithCount = (posts: CollectionEntry<"post">[]) => {
@@ -30,7 +35,7 @@ export const getPostsWithMatters = (posts: CollectionEntry<"post">[]) => {
   return Promise.all(
     posts.map(async (v) => ({
       ...v,
-      frontMatter: (await v.render()).remarkPluginFrontmatter as Record<
+      frontMatter: (await render(v)).remarkPluginFrontmatter as Record<
         string,
         any
       > & { minutesRead: number; excerpt: string },

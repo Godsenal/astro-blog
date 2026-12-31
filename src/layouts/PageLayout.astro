@@ -3,7 +3,7 @@ import Header from "@components/Header.astro";
 import { SITE } from "@constants/config";
 import "@/styles/base.css";
 import Search from "@components/Search.astro";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 
 type Props = {
   title?: string;
@@ -93,7 +93,7 @@ const imageUrl = new URL(image, Astro.site).href;
 
       gtag("config", "G-NE3EQNJ69F");
     </script>
-    <ViewTransitions fallback="none" />
+    <ClientRouter fallback="none" />
   </head>
 
   <body>

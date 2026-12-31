@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import PageLayout from "@/layouts/PageLayout.astro";
 import TagList from "@components/TagList.astro";
 import Toc from "@components/Toc.astro";
@@ -12,7 +12,7 @@ export async function getStaticPaths() {
   const blogEntries = getSortedPost(await getCollection("post"));
 
   return blogEntries.map((entry, i) => ({
-    params: { slug: entry.slug },
+    params: { slug: entry.id },
     props: {
       entry,
       prevPost: blogEntries[i - 1],
@@ -25,7 +25,7 @@ type Props = InferStaticPathsProps<typeof getStaticPaths>;
 
 const { entry, prevPost, nextPost } = Astro.props;
 
-const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 ---
 
 <script is:inline src="/balance-text.js"></script>
@@ -78,7 +78,7 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
     {
       prevPost && (
         <div class="flex-1">
-          <a class="btn btn-outline w-full" href={`/posts/${prevPost.slug}`}>
+          <a class="btn btn-outline w-full" href={`/posts/${prevPost.id}`}>
             <span class="line-clamp-2">
               {"<<"} {prevPost.data.title}
             </span>
@@ -89,7 +89,7 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
     {
       nextPost && (
         <div class="flex-1">
-          <a class="btn btn-outline w-full" href={`/posts/${nextPost.slug}`}>
+          <a class="btn btn-outline w-full" href={`/posts/${nextPost.id}`}>
             <span class="line-clamp-2">
               {nextPost.data.title} {">>"}
             </span>

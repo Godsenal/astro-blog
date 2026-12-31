@@ -15,7 +15,7 @@ export async function GET({ site }: APIContext) {
     site: site!,
     items: posts.map((post) => ({
       title: post.data.title,
-      link: `/posts/${post.slug}/`,
+      link: `/posts/${post.id}/`,
       pubDate: new Date(post.data.date),
       description: post.frontMatter.excerpt,
       categories: post.data.tags,

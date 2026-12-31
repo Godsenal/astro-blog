@@ -1,9 +1,7 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
-import prefetch from "@astrojs/prefetch";
 // @ts-ignore
 import codeTitlePlugin from "remark-code-titles";
-import { rehypeHeadingIds } from "@astrojs/markdown-remark";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { customPlugin } from "./customRemarkPlugin";
 import sitemap from "@astrojs/sitemap";
@@ -11,30 +9,32 @@ import { pagefindIntegration } from "./pagefindIntegration";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://godsenal.com",
+  // 7의 기본값("jsx")은 태그 사이 공백을 지워 글자가 붙는다.
+  compressHTML: true,
+  prefetch: { prefetchAll: true },
+  integrations: [sitemap(), pagefindIntegration()],
+  vite: {
+    build: {
+      // 정하지 않으면 최신 브라우저만 보고 -webkit-backdrop-filter 같은 접두사를 지운다.
+      cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
+    },
+  },
   markdown: {
-    remarkPlugins: [codeTitlePlugin, customPlugin],
-    // https://docs.astro.build/en/guides/markdown-content/#heading-ids-and-plugins
-    rehypePlugins: [
-      rehypeHeadingIds,
-      [
-        rehypeAutolinkHeadings,
-        {
-          properties: {
-            className: ["heading-link"],
-          },
-        },
+    processor: unified({
+      remarkPlugins: [codeTitlePlugin, customPlugin],
+      // https://docs.astro.build/en/guides/markdown-content/#heading-ids-and-plugins
+      rehypePlugins: [
+        rehypeHeadingIds,
+        [
+          rehypeAutolinkHeadings,
+          { properties: { className: ["heading-link"] } },
+        ],
       ],
-    ],
+    }),
     shikiConfig: {
       theme: "one-dark-pro",
       wrap: true,
     },
   },
-  site: "https://godsenal.com",
-  integrations: [
-    prefetch(),
-    sitemap(),
-    tailwind(),
-    pagefindIntegration(),
-  ],
 });

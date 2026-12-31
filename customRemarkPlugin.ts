@@ -1,4 +1,4 @@
-import type { RemarkPlugin, MarkdownAstroData } from "@astrojs/markdown-remark";
+import type { RemarkPlugin } from "@astrojs/markdown-remark";
 import getReadingTime from "reading-time";
 import { toString } from "mdast-util-to-string";
 
@@ -15,10 +15,8 @@ export const customPlugin: RemarkPlugin = () => {
         ? `${splittedText.slice(0, PRUNE_LENGTH)}...`
         : splittedText;
 
-    const astroData = data.astro as MarkdownAstroData;
-
-    astroData.frontmatter = {
-      ...astroData.frontmatter,
+    data.astro!.frontmatter = {
+      ...data.astro!.frontmatter,
       minutesRead: readingTime.minutes,
       excerpt: excerpt,
     };
