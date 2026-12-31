@@ -38,11 +38,14 @@
   type PagefindResult = { url: string; excerpt: string; meta: { title: string } };
   type PagefindResponse = { results: { data: () => Promise<PagefindResult> }[] };
   type Pagefind = {
+    init: () => Promise<void>;
+    destroy: () => Promise<void>;
     debouncedSearch: (term: string) => Promise<PagefindResponse | null>;
     search: (term: string) => Promise<PagefindResponse>;
   };
 
   const MAX_RESULTS = 10;
+  const TIMEOUT_MS = 10_000;
 
   let loading: Promise<Pagefind> | undefined;
   let failedLoads = 0;
@@ -54,6 +57,22 @@
     loading ??= import(/* @vite-ignore */ url) as Promise<Pagefind>;
     return loading;
   };
+
+  // 이전 작업자를 끝내야 멈춘 요청이 다음 시도를 막지 않는다.
+  const resetPagefind = (failed: Promise<Pagefind>) => {
+    if (loading !== failed) return;
+    failed.then((pagefind) => pagefind.destroy()).catch(() => {});
+    loading = undefined;
+    failedLoads += 1;
+  };
+
+  const withTimeout = <T,>(task: Promise<T>) =>
+    Promise.race([
+      task,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("search timed out")), TIMEOUT_MS)
+      ),
+    ]);
 
   const fetchOk = async (url: string) => {
     const response = await fetch(url);
@@ -105,39 +124,46 @@
     return item;
   };
 
+  // 더 새로운 검색이 시작됐으면 null
+  const fetchResults = async (current: Promise<Pagefind>, term: string) => {
+    const pagefind = await current;
+    let response = await pagefind.debouncedSearch(term);
+    if (!response) return null;
+
+    if (response.results.length === 0) {
+      await assertIndexReachable();
+      response = await pagefind.search(term);
+    }
+
+    const items = await Promise.all(
+      response.results.slice(0, MAX_RESULTS).map((result) => result.data())
+    );
+    return { total: response.results.length, items };
+  };
+
   const search = async () => {
     const id = ++latestSearch;
     const term = getInput().value.trim();
     if (!term) return show("");
+    if (getLinks().length === 0) show("찾는 중…");
 
+    const current = loadPagefind();
     try {
-      const pagefind = await loadPagefind();
-      let response = await pagefind.debouncedSearch(term);
-      if (!response || id !== latestSearch) return;
+      const found = await withTimeout(fetchResults(current, term));
+      if (!found || id !== latestSearch) return;
 
-      if (response.results.length === 0) {
-        await assertIndexReachable();
-        response = await pagefind.search(term);
-      }
-
-      const results = await Promise.all(
-        response.results.slice(0, MAX_RESULTS).map((result) => result.data())
-      );
-      if (id !== latestSearch) return;
-
-      const total = response.results.length;
+      const { total, items } = found;
       if (total === 0) return show(`'${term}'에 맞는 글이 없습니다.`);
       show(
         total > MAX_RESULTS
           ? `글 ${total}개 중 ${MAX_RESULTS}개를 보여 줍니다.`
           : `글 ${total}개`,
-        results.map(createItem)
+        items.map(createItem)
       );
     } catch (error) {
       if (id !== latestSearch) return;
       console.error(error);
-      loading = undefined;
-      failedLoads += 1;
+      resetPagefind(current);
       show("검색을 불러오지 못했습니다.", [], true);
     }
   };
@@ -147,6 +173,11 @@
     if (dialog.open) return;
     dialog.showModal();
     getInput().select();
+    // 미리 받아 두기만 한다. 실패는 검색할 때 다시 드러난다.
+    const current = loadPagefind();
+    current
+      .then((pagefind) => pagefind.init())
+      .catch(() => resetPagefind(current));
   };
 
   const moveFocus = (step: 1 | -1) => {
