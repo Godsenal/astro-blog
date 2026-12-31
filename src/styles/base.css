@@ -1,4 +1,9 @@
 @import "tailwindcss";
+/* 검증 스크립트와 에이전트 문서의 단어가 클래스로 뽑히지 않게 한다. */
+@source not "../../.claude";
+@source not "../../scripts";
+@source not "../../CLAUDE.md";
+@source not "../../REVIEW.md";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
