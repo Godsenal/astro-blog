@@ -14,6 +14,12 @@ export default defineConfig({
   compressHTML: true,
   prefetch: { prefetchAll: true },
   integrations: [sitemap(), pagefindIntegration()],
+  vite: {
+    build: {
+      // 정하지 않으면 최신 브라우저만 보고 -webkit-backdrop-filter 같은 접두사를 지운다.
+      cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
+    },
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [codeTitlePlugin, customPlugin],
