@@ -15,7 +15,7 @@ const postEntries = getSortedPost(await getCollection("post")).slice(0, 5);
     </div>
     <PostList posts={postEntries} />
     <div class="mt-10 flex justify-center">
-      <a class="btn btn-outline" href={`/blog`}>모든 글 보기</a>
+      <a class="btn" href={`/blog`}>모든 글 보기</a>
     </div>
   </main>
 </PageLayout>

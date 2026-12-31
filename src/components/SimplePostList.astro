@@ -13,7 +13,7 @@ const { posts } = Astro.props;
         <a
           transition:name={`post-content-${post.id}`}
           transition:animate="fade"
-          class="link"
+          class="underline"
           href={`/posts/${post.id}`}
         >
           {post.data.title}

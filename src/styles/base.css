@@ -1,42 +1,202 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
-Disqus 에서 body background color를 읽는 곳에 oklch 대응이 안되어있으므로 fallback 컬러 사용
+  색과 글자 값은 DESIGN.md를 따른다.
+  Disqus가 바탕색을 읽어 밝은 화면인지 어두운 화면인지 정하는데 oklch는 읽지 못하므로 hex로 쓴다.
 */
-:root[data-theme="light"] {
-  background-color: #ffffff;
-  color: #1f2937;
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #17191b;
+  --muted: #5a6066;
+  --line: #dfe2e4;
+  --surface: #f3f5f4;
+  --code: #f3f5f4;
+  --green: #38702b;
 }
 
 :root[data-theme="dark"] {
-  background-color: #1d232a;
-  color: #a6adbb;
+  color-scheme: dark;
+  --bg: #15181a;
+  --ink: #e5e8ea;
+  --muted: #a0a7ad;
+  --line: #33383c;
+  --surface: #202427;
+  --code: #1e2225;
+  --green: #7cc268;
 }
 
-.hidden {
-  display: none;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-code: var(--code);
+  --color-green: var(--green);
 }
 
-.balance-text {
-  text-wrap: balance;
+@theme {
+  --font-sans: "Pretendard Variable", system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", "Pretendard Variable", ui-monospace, monospace;
+
+  /* 글자 크기. 759px 이하 값이고, 760px 이상 값은 아래에서 덮는다. */
+  --text-year: min(124px, 36vw);
+  --text-year--line-height: .74;
+  --text-year--letter-spacing: -0.045em;
+  --text-year--font-weight: 800;
+  --text-page: 64px;
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.045em;
+  --text-page--font-weight: 800;
+  --text-page-long: 44px;
+  --text-page-long--line-height: 1.1;
+  --text-page-long--letter-spacing: -0.045em;
+  --text-page-long--font-weight: 800;
+  --text-title: 34px;
+  --text-title--line-height: 1.28;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 700;
+  --text-title-year: 34px;
+  --text-title-year--line-height: .74;
+  --text-title-year--letter-spacing: -0.045em;
+  --text-title-year--font-weight: 800;
+  --text-group-year: 44px;
+  --text-group-year--line-height: 1;
+  --text-group-year--letter-spacing: -0.045em;
+  --text-group-year--font-weight: 800;
+  --text-near-year: 36px;
+  --text-near-year--line-height: .8;
+  --text-near-year--letter-spacing: -0.045em;
+  --text-near-year--font-weight: 800;
+  --text-lead: 29px;
+  --text-lead--line-height: 1.3;
+  --text-lead--letter-spacing: -0.025em;
+  --text-lead--font-weight: 700;
+  --text-term: 25px;
+  --text-term--line-height: 1.4;
+  --text-term--letter-spacing: -0.02em;
+  --text-term--font-weight: 600;
+  --text-search: 28px;
+  --text-search--line-height: 1.3;
+  --text-search--letter-spacing: -0.03em;
+  --text-search--font-weight: 700;
+  --text-h2: 25px;
+  --text-h2--line-height: 1.35;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 700;
+  --text-h3: 22px;
+  --text-h3--line-height: 1.4;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 700;
+  --text-h4: 19px;
+  --text-h4--line-height: 1.5;
+  --text-h4--font-weight: 700;
+  --text-body: 17px;
+  --text-body--line-height: 1.8;
+  --text-body--font-weight: 400;
+  --text-row: 17px;
+  --text-row--line-height: 1.55;
+  --text-row--font-weight: 500;
+  --text-meta: 16px;
+  --text-meta--line-height: 1.5;
+  --text-meta--font-weight: 400;
+  --text-toc: 16px;
+  --text-toc--line-height: 1.5;
+  --text-toc--font-weight: 400;
+  --text-code: 13.8px;
+  --text-code--line-height: 1.65;
+  --text-code--font-weight: 400;
 }
 
-[data-theme="dark"] .dark-hidden {
-  display: none;
+@media (min-width: 760px) {
+  :root {
+    --text-year: clamp(120px, 16.4vw, 212px);
+    --text-page: min(112px, 13vw);
+    --text-page--line-height: 1;
+    --text-page-long: min(72px, 7vw);
+    --text-page-long--line-height: 1.05;
+    --text-title: 56px;
+    --text-title--line-height: 1.22;
+    --text-title-year: 56px;
+    --text-near-year: 44px;
+    --text-lead: 38px;
+    --text-term: 28px;
+    --text-search: 44px;
+    --text-h2: 28px;
+    --text-h3: 24px;
+    --text-h4: 20px;
+    --text-body: 18px;
+    --text-row: 18px;
+    --text-toc: 15px;
+  }
 }
 
-[data-theme="dark"] .dark-inline-block {
-  display: inline-block;
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code,
+  pre {
+    word-break: normal;
+    font-variant-ligatures: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
   .title {
-    @apply text-2xl font-bold rounded-md text-primary;
+    @apply text-2xl font-bold text-green;
   }
 
   .tag {
-    @apply mx-0 font-bold border-b-2 border-dashed;
+    @apply border-b-2 border-dashed border-line font-bold;
   }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg border border-ink px-4 text-center text-sm font-semibold hover:bg-ink hover:text-bg;
+  }
+
+  .balance-text {
+    text-wrap: balance;
+  }
+}
+
+.prose {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--ink);
+  --tw-prose-links: var(--green);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--line);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--ink);
+  --tw-prose-pre-code: var(--ink);
+  --tw-prose-pre-bg: var(--code);
+  --tw-prose-th-borders: var(--ink);
+  --tw-prose-td-borders: var(--line);
 }

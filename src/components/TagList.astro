@@ -8,8 +8,8 @@ const { tags } = Astro.props;
 
 <div class="inline-flex gap-2 flex-wrap">
   {
-    tags.map((tag, i) => (
-      <a class="mx-0 tag" href={`/tags/${tag}`}>
+    tags.map((tag) => (
+      <a class="tag" href={`/tags/${tag}`}>
         {tag}
       </a>
     ))

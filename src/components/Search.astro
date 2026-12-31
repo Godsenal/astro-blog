@@ -1,26 +1,26 @@
 <dialog
   id="search-dialog"
   aria-label="글 검색"
-  class="mt-[60px] w-[calc(100%-2.5rem)] max-w-[560px] rounded-md bg-base-100 p-0 text-inherit shadow-lg backdrop:bg-black/75"
+  class="mx-auto mt-[60px] w-[calc(100%-2.5rem)] max-w-[560px] rounded-md bg-bg p-0 text-inherit shadow-lg backdrop:bg-black/75"
 >
   <div class="flex items-center gap-2 p-3">
     <input
       id="search-input"
       type="text"
       enterkeyhint="search"
-      class="input input-bordered w-full"
+      class="h-12 w-full rounded-lg border border-line px-4"
       aria-label="글 검색"
       placeholder="글 검색"
       autocomplete="off"
       autofocus
     />
     <form method="dialog">
-      <button class="btn btn-ghost whitespace-nowrap">닫기</button>
+      <button class="h-12 rounded-lg px-4 text-sm font-semibold whitespace-nowrap hover:bg-surface">닫기</button>
     </form>
   </div>
   <p id="search-status" role="status" class="px-4 pb-4 empty:hidden"></p>
   <div id="search-error" class="px-4 pb-4" hidden>
-    <button id="search-retry" type="button" class="btn btn-outline">
+    <button id="search-retry" type="button" class="btn">
       다시 시도
     </button>
   </div>
@@ -110,11 +110,11 @@
 
     link.href = url;
     link.className =
-      "block px-4 py-3 hover:bg-base-200 focus:bg-base-200 focus:outline-none";
+      "block px-4 py-3 hover:bg-surface focus:bg-surface focus:outline-hidden";
     title.className = "font-bold";
     title.textContent = meta.title;
     text.className =
-      "mt-1 line-clamp-2 text-sm [&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-primary";
+      "mt-1 line-clamp-2 text-sm [&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-green";
     // excerpt는 Pagefind가 이스케이프한 본문에 <mark>만 더한 값이다.
     text.innerHTML = excerpt;
 

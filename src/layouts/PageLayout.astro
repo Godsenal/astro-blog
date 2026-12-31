@@ -2,6 +2,8 @@
 import Header from "@components/Header.astro";
 import { SITE } from "@constants/config";
 import "@/styles/base.css";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import Search from "@components/Search.astro";
 import { ClientRouter } from "astro:transitions";
 
@@ -75,12 +77,6 @@ const imageUrl = new URL(image, Astro.site).href;
     {title && <meta name="twitter:title" content={title} />}
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={imageUrl} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-NE3EQNJ69F"
     ></script>
@@ -124,8 +120,6 @@ const imageUrl = new URL(image, Astro.site).href;
           "data-theme",
           isDarkTheme ? "dark" : "light"
         );
-        isDarkTheme &&
-          document.querySelector(".theme-switch").classList.add("swap-active");
 
         window.localStorage.setItem("theme", theme);
       };

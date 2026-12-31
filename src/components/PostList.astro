@@ -14,8 +14,8 @@ const postWithMatter = await getPostsWithMatters(posts);
   {
     postWithMatter.map((post) => (
       <div>
-        <div class="mb-2 flex gap-2 flex-wrap flex-col text-opacity-50 sm:flex-row sm:items-center">
-          <span class="text text-primary font-bold shrink-0">
+        <div class="mb-2 flex gap-2 flex-wrap flex-col sm:flex-row sm:items-center">
+          <span class="text-green font-bold shrink-0">
             {post.data.date}
           </span>
           <span class="hidden sm:block">|</span>
@@ -34,21 +34,21 @@ const postWithMatter = await getPostsWithMatters(posts);
           </div>
         </div>
         <a href={`/posts/${post.id}`}>
-          <div class="card w-full">
+          <div>
             {post.data.banner && (
               <figure>
                 <img
-                  class="w-full max-h-60 object-cover mb-2"
+                  class="w-full max-h-60 object-cover mb-2 rounded-t-2xl"
                   src={post.data.banner}
                   alt={post.data.title}
                 />
               </figure>
             )}
             <div
-              class="card-body p-0"
+              class="flex flex-col gap-2"
               transition:name={`post-title-${post.id}`}
             >
-              <h2 class="card-title pl-0">{post.data.title}</h2>
+              <h2 class="text-xl font-semibold">{post.data.title}</h2>
               {post.frontMatter?.excerpt && (
                 <p
                   transition:name={`post-content-${post.id}`}

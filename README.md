@@ -13,6 +13,10 @@ https://godsenal.com
 
 검색 색인은 빌드할 때 만들어진다. 개발 서버에서는 검색이 되지 않으니 `npm run build && npm run preview`로 확인한다.
 
+## 디자인
+
+색, 글자, 화면별 규칙은 [DESIGN.md](DESIGN.md)에 있다. 값은 `src/styles/base.css`의 토큰으로 쓴다.
+
 ## 새 글 쓰기
 
 폴더 이름이 글 주소가 된다. 발행한 뒤에는 폴더 이름을 바꾸지 않는다.
