@@ -9,7 +9,7 @@ https://godsenal.com
 | `npm run dev` | 개발 서버 |
 | `npm run build` | `dist`에 빌드 |
 | `npm run check` | 타입 검사 |
-| `npm run check:site` | 빌드 결과에 기존 글 주소, 제목 앵커, GA, Disqus가 남아 있는지 검사 |
+| `npm run check:site` | 빌드 결과에 기존 글 주소, 제목 앵커, GA, Disqus, RSS, 404가 제대로 있는지 검사 |
 
 ## 새 글 쓰기
 

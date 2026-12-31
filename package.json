@@ -18,6 +18,7 @@
     "@astrojs/markdown-remark": "^4.3.1",
     "@astrojs/prefetch": "^0.4.1",
     "@astrojs/react": "^3.1.0",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.1.1",
     "@astrojs/tailwind": "^5.1.0",
     "@docsearch/js": "3.5.2",
