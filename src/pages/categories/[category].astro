@@ -30,7 +30,7 @@ const { posts } = Astro.props;
 const PageTitle = `Category: ${category}`;
 ---
 
-<PageLayout title={PageTitle}>
+<PageLayout legacy title={PageTitle}>
   <h1 class="title">{PageTitle}</h1>
   <SimplePostList posts={posts} />
 </PageLayout>

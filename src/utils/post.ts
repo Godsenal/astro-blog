@@ -42,3 +42,9 @@ export const getPostsWithMatters = (posts: CollectionEntry<"post">[]) => {
     }))
   );
 };
+
+// new Date("2020-04-16")는 UTC 자정으로 읽혀 시간대에 따라 날짜가 하루 밀리므로 글자로 나눈다.
+export const parseDate = (date: string) => {
+  const [year, month, day] = date.split("-").map(Number);
+  return { year, month, day };
+};

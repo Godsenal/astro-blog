@@ -6,7 +6,7 @@ import { getCollection } from "astro:content";
 const tags = getAllTagsWithCount(await getCollection("post"));
 ---
 
-<PageLayout title="Tags">
+<PageLayout legacy title="Tags">
   <div>
     <h1 class="title">Tags</h1>
     <div class="mt-5 inline-flex gap-3 flex-wrap">

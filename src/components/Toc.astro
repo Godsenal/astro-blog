@@ -3,53 +3,164 @@ import type { MarkdownHeading } from "astro";
 
 type Props = {
   headings: MarkdownHeading[];
+  folded?: boolean;
 };
 
-const { headings } = Astro.props;
+const { headings, folded = false } = Astro.props;
+const top = Math.min(...headings.map(({ depth }) => depth));
 ---
 
-<div class="absolute left-full h-full hidden xl:block">
-  <nav id="toc" aria-label="목차" class="sticky top-24 left-0">
-    <ul class="m-0 ml-10 p-0 list-none w-60">
-      {
-        headings.map(({ slug, depth, text }) => (
-          <li
-            class="p-0 mt-2 first:mt-0"
-            style={{ paddingLeft: `${depth - 1}rem` }}
-          >
-            <a
-              class="text-muted aria-[current=location]:text-green aria-[current=location]:font-bold"
-              href={`#${slug}`}
-            >
-              {text}
-            </a>
+{
+  folded ? (
+    <details class="toc folded">
+      <summary>
+        목차
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <nav aria-label="목차">
+        <ol>
+          {headings.map(({ slug, depth, text }) => (
+            <li class:list={[depth > top && "sub"]}>
+              <a href={`#${slug}`}>{text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  ) : (
+    <nav class="toc side" aria-label="목차">
+      <ol>
+        {headings.map(({ slug, depth, text }) => (
+          <li class:list={[depth > top && "sub"]}>
+            <a href={`#${slug}`}>{text}</a>
           </li>
-        ))
-      }
-    </ul>
-  </nav>
-</div>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .toc a {
+    display: block;
+    padding: 11px 0;
+    font-size: var(--text-toc);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .toc a[aria-current] {
+    color: var(--green);
+  }
+
+  .sub {
+    padding-left: 14px;
+  }
+
+  @media (hover: hover) {
+    .toc a:hover {
+      color: var(--ink);
+    }
+  }
+
+  .side {
+    position: sticky;
+    top: 96px;
+    margin-top: 36px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .folded {
+    display: none;
+    margin: 28px 0 32px;
+    border-block: 1px solid var(--line);
+  }
+
+  .folded summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .folded summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .folded svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+
+  .folded[open] svg {
+    transform: rotate(180deg);
+  }
+
+  .folded ol {
+    padding-bottom: 10px;
+  }
+
+  .folded a {
+    padding: 10px 0;
+  }
+
+  @media (max-width: 1023px) {
+    .side {
+      display: none;
+    }
+
+    .folded {
+      display: block;
+    }
+  }
+</style>
 
 <script>
-  const GAP = 10;
+  const LINE = 140;
+  let queued = 0;
 
   const updateCurrent = () => {
-    const links = [
-      ...document.querySelectorAll<HTMLAnchorElement>("#toc a"),
-    ];
-    const isPassed = (link: HTMLAnchorElement) => {
-      const id = decodeURIComponent(link.hash.slice(1));
-      const heading = document.getElementById(id);
-      return !!heading && heading.getBoundingClientRect().top <= GAP;
-    };
-
-    const current = links.findLast(isPassed);
-    for (const link of links) {
-      if (link === current) link.setAttribute("aria-current", "location");
+    queued = 0;
+    const side = [...document.querySelectorAll<HTMLAnchorElement>(".toc.side a")];
+    if (side.length === 0) return;
+    const headings = side.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1)))
+    );
+    let current = headings.findLastIndex(
+      (heading) => !!heading && heading.getBoundingClientRect().top <= LINE
+    );
+    const root = document.documentElement;
+    const atBottom =
+      scrollY > 0 && innerHeight + scrollY >= root.scrollHeight - 2;
+    if (atBottom && current >= 0) current = side.length - 1;
+    const hash = side[current]?.hash;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".toc a")) {
+      if (hash && link.hash === hash) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
   };
 
-  document.addEventListener("scroll", updateCurrent, { passive: true });
+  const schedule = () => {
+    queued ||= requestAnimationFrame(updateCurrent);
+  };
+
+  document.addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
   document.addEventListener("astro:page-load", updateCurrent);
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest(".toc.folded a");
+    link?.closest("details")?.removeAttribute("open");
+  });
 </script>
