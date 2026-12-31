@@ -1,0 +1,100 @@
+---
+type Props = {
+  items: [string, number][];
+  href: (name: string) => string;
+  /** 1편짜리를 맨 아래 한 줄로 모은다. */
+  groupSingles?: boolean;
+};
+
+const { items, href, groupSingles = false } = Astro.props;
+const main = groupSingles ? items.filter(([, count]) => count > 1) : items;
+const singles = groupSingles ? items.filter(([, count]) => count === 1) : [];
+---
+
+<ul class="counts">
+  {
+    main.map(([name, count]) => (
+      <li>
+        <a href={href(name)}>
+          <small>{count}편</small>
+          <span>{name}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+{
+  singles.length > 0 && (
+    <div class="singles">
+      <small>1편</small>
+      <ul>
+        {singles.map(([name]) => (
+          <li>
+            <a href={href(name)}>{name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .counts {
+    margin-top: -10px;
+  }
+
+  .counts a {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 8px 0;
+    font-size: var(--text-term);
+    font-weight: var(--text-term--font-weight);
+    line-height: var(--text-term--line-height);
+    letter-spacing: var(--text-term--letter-spacing);
+  }
+
+  small {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .singles {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    margin-top: 20px;
+  }
+
+  .singles small {
+    line-height: 44px;
+  }
+
+  .singles ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  .singles a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 18px;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--green);
+    }
+  }
+
+  @media (max-width: 759px) {
+    .counts a,
+    .singles {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+  }
+</style>
