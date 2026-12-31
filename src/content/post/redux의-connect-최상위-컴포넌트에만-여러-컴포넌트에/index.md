@@ -2,7 +2,7 @@
 title: Redux의 connect. 최상위 컴포넌트에만? 여러 컴포넌트에?
 date: "2018-02-03"
 categories:
-  - development
+  - dev
 tags:
   - redux
 banner: /assets/posts/image/redux.png
