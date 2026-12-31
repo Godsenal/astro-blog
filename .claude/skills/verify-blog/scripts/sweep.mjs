@@ -50,11 +50,6 @@ const secs = ((Date.now() - t0) / 1000).toFixed(1);
 await fs.mkdir((await import("node:path")).dirname(out), { recursive: true });
 await fs.writeFile(out, JSON.stringify(results, null, 1));
 
-const KNOWN = ["/assets/posts/image/post.gif"];
-for (const r of results) {
-  r.brokenImg = r.brokenImg.filter((u) => !KNOWN.includes(u));
-  r.errors = r.errors.filter((e) => !KNOWN.some((u) => e.endsWith(u)));
-}
 const bad = results.filter((r) => r.over || r.low.length || (r.h1 !== 1 && r.p !== "/no-such-page/") || r.brokenImg.length || r.errors.length);
 if (bad.length) process.exitCode = 1;
 console.log(`views ${results.length} (${paths.length} pages × ${combos.length}) in ${secs}s, bad ${bad.length}, min contrast ${Math.min(...results.map((r) => r.min))}`);

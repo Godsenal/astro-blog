@@ -14,7 +14,7 @@ categories:
 
 ## 시작하기
 
-먼저, Hooks의 기본적인 API들은 [이전 글](/posts/새로-도입될-React-Hooks-알아보기/)에서 확인할 수 있다. 여기서는 따로 설명없이 만들어 보도록 하겠다.
+먼저, Hooks의 기본적인 API들은 [이전 글](/posts/새로-도입될-react-hooks-알아보기/)에서 확인할 수 있다. 여기서는 따로 설명없이 만들어 보도록 하겠다.
 
 Hooks를 사용하기 위해 `react@next`와 `react-dom@next`를 `create-react-app`을 이용해 설치해주자.
 
@@ -300,4 +300,4 @@ const useHookState = mapState => {
 
 [github repository](https://github.com/Godsenal/hooks-state) // 코드의 차이가 조금 있을 수 있다.
 
-[이전 글 - 새로 도입될 React Hooks 알아보기](/posts/새로-도입될-React-Hooks-알아보기)
+[이전 글 - 새로 도입될 React Hooks 알아보기](/posts/새로-도입될-react-hooks-알아보기)
