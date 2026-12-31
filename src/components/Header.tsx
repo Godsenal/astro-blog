@@ -68,8 +68,13 @@ const Header = ({ pathname }: Props) => {
                 );
               })}
             </div>
-            <li id="docsearch-search-button">
-              <button className="btn btn-ghost btn-xs h-full flex">
+            <li>
+              <button
+                id="search-button"
+                type="button"
+                aria-label="글 검색"
+                className="btn btn-ghost btn-xs h-full flex"
+              >
                 <div className="h-full flex items-center">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

@@ -41,6 +41,7 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
 >
   <div class="sm:mt-10">
     <h1
+      data-pagefind-meta="title"
       class="balance-text text-4xl font-bold mx-auto"
       transition:name={`post-title-${entry.id}`}
     >
@@ -64,6 +65,7 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
   <div class="relative mt-10">
     <Toc client:load headings={headings} />
     <div
+      data-pagefind-body
       transition:name={`post-content-${entry.id}`}
       class="prose prose-stone prose-lg max-w-full prose-a:link-secondary prose-headings:relative prose-pre:m-0 break-words text-inherit"
     >

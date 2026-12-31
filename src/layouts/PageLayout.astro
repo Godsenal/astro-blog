@@ -1,8 +1,8 @@
 ---
 import Header from "@/components/Header";
-import { Algolia, SITE } from "@constants/config";
+import { SITE } from "@constants/config";
 import "@/styles/base.css";
-import DocSearch from "@components/DocSearch";
+import Search from "@components/Search.astro";
 import { ViewTransitions } from "astro:transitions";
 
 type Props = {
@@ -93,21 +93,12 @@ const imageUrl = new URL(image, Astro.site).href;
 
       gtag("config", "G-NE3EQNJ69F");
     </script>
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@docsearch/css@3"
-    />
-    <link
-      rel="preconnect"
-      href={`https://${Algolia.appId}-dsn.algolia.net`}
-      crossorigin
-    />
     <ViewTransitions fallback="none" />
   </head>
 
   <body>
     <Header pathname={pathname} client:visible />
-    <DocSearch client:only="react" />
+    <Search />
     <div class="max-w-screen-sm sm:mx-auto mx-5">
       <article class="pt-10 pb-20">
         <slot />

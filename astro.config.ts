@@ -9,6 +9,7 @@ import { rehypeHeadingIds } from "@astrojs/markdown-remark";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { customPlugin } from "./customRemarkPlugin";
 import sitemap from "@astrojs/sitemap";
+import { pagefindIntegration } from "./pagefindIntegration";
 
 // https://astro.build/config
 export default defineConfig({
@@ -38,5 +39,6 @@ export default defineConfig({
     prefetch(),
     sitemap(),
     tailwind(),
+    pagefindIntegration(),
   ],
 });

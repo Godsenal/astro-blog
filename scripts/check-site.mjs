@@ -109,6 +109,18 @@ for (const url of sitemap.filter((url) => url.includes("/posts/"))) {
   if (!feedLinks.includes(url)) problems.push(`RSS 에 없는 글: ${url}`);
 }
 
+const searchIndex = JSON.parse(readDist("pagefind/pagefind-entry.json") || "{}");
+const indexedPages = Object.values(searchIndex.languages ?? {}).reduce(
+  (sum, language) => sum + language.page_count,
+  0
+);
+const postCount = Object.keys(pages).filter((path) =>
+  path.startsWith("/posts/")
+).length;
+if (indexedPages !== postCount) {
+  problems.push(`검색 색인의 글 수가 다름: ${indexedPages} / ${postCount}`);
+}
+
 for (const html of [notFound, ...Object.values(pages)]) {
   for (const [, href] of html.matchAll(/<link rel="icon"[^>]*href="([^"]*)"/g)) {
     if (!existsSync(join(dist, href))) problems.push(`없는 favicon: ${href}`);

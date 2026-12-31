@@ -9,7 +9,9 @@ https://godsenal.com
 | `npm run dev` | 개발 서버 |
 | `npm run build` | `dist`에 빌드 |
 | `npm run check` | 타입 검사 |
-| `npm run check:site` | 빌드 결과에 기존 글 주소, 제목 앵커, GA, Disqus, RSS, 404가 제대로 있는지 검사 |
+| `npm run check:site` | 빌드 결과에 기존 글 주소, 제목 앵커, GA, Disqus, RSS, 404, 검색 색인이 제대로 있는지 검사 |
+
+검색 색인은 빌드할 때 만들어진다. 개발 서버에서는 검색이 되지 않으니 `npm run build && npm run preview`로 확인한다.
 
 ## 새 글 쓰기
 
