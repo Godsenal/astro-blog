@@ -162,11 +162,6 @@
     outline: 2px solid var(--green);
     outline-offset: 3px;
   }
-
-  /* 다른 사이트를 넣은 틀(Disqus, JSFiddle)이 어두운 화면에서 흰 바탕을 깔지 않게 한다. */
-  iframe {
-    color-scheme: light;
-  }
 }
 
 @layer components {
