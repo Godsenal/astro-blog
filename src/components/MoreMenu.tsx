@@ -4,17 +4,17 @@ import classNames from "classnames";
 import { useEffect, useRef, useState } from "react";
 
 const MoreMenu = () => {
-  const ul = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const handleToggle = () => setIsOpen((prev) => !prev);
 
   useEffect(() => {
-    const $ul = ul.current;
-    if (isOpen && $ul) {
-      disableBodyScroll($ul);
+    const $list = list.current;
+    if (isOpen && $list) {
+      disableBodyScroll($list);
 
-      return () => enableBodyScroll($ul);
+      return () => enableBodyScroll($list);
     }
   }, [isOpen]);
 
@@ -56,7 +56,7 @@ const MoreMenu = () => {
         </label>
         {isOpen && (
           <ol
-            ref={ul}
+            ref={list}
             className="absolute top-10 right-0 p-2 shadow-lg bg-base-100 rounded-box w-52"
           >
             {Menus.map((menu) => (

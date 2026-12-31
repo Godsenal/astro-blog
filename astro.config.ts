@@ -37,10 +37,6 @@ export default defineConfig({
     // solid(),
     prefetch(),
     sitemap(),
-    tailwind({
-      config: {
-        applyBaseStyles: false,
-      },
-    }),
+    tailwind(),
   ],
 });
