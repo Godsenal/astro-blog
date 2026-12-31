@@ -47,13 +47,6 @@ const resolve = (path) => {
   return !path.endsWith("/") && files.has(dir) ? dir : null;
 };
 
-const KNOWN = new Set([
-  "/posts/react-hooks-사용하기-react에-redux-바인딩-시키기/ → /posts/%EC%83%88%EB%A1%9C-%EB%8F%84%EC%9E%85%EB%90%A0-React-Hooks-%EC%95%8C%EC%95%84%EB%B3%B4%EA%B8%B0/",
-  "/posts/react-hooks-사용하기-react에-redux-바인딩-시키기/ → /posts/%EC%83%88%EB%A1%9C-%EB%8F%84%EC%9E%85%EB%90%A0-React-Hooks-%EC%95%8C%EC%95%84%EB%B3%B4%EA%B8%B0",
-  "/posts/react-intersection-observer를-사용하여-인피니트-스크롤-구현하기/ → %5Bhttps://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_AP%5D(https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)I",
-  "/posts/첫-node-cli-만들어-보기-/ → /assets/posts/image/post.gif",
-]);
-
 const pageOf = (file) => (file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`);
 const problems = [];
 
@@ -93,7 +86,7 @@ for (const file of htmlFiles) {
     if (redirects.has(path)) continue;
     const target = resolve(path);
     if (!target) {
-      if (!KNOWN.has(`${page} → ${raw}`)) problems.push(`없는 주소: ${page} → ${raw}`);
+      problems.push(`없는 주소: ${page} → ${raw}`);
       continue;
     }
     if (hash && target.endsWith(".html") && !idsOf(target).has(anchor)) {
@@ -109,4 +102,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`통과: HTML ${htmlFiles.length}개 (알려진 깨진 링크 ${KNOWN.size}개 제외)`);
+console.log(`통과: HTML ${htmlFiles.length}개`);

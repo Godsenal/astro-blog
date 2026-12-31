@@ -54,7 +54,7 @@ For the before set: check out the base commit in a separate worktree (never stas
 
 A sweep or behave PASS proves the measured property only. Layout that is wrong but neither overflows nor loses contrast (a missing border, a misplaced block) shows only in the shot diff.
 
-Known and not design problems (do not report as regressions): `/assets/posts/image/post.gif` is missing in the post source; three cloudfront images return 403 (`brokenRemoteImg`); four posts skip heading levels in their source. `post.gif` is in `KNOWN` of `scripts/check-links.mjs` and `sweep.mjs`; the 403s and skips show in sweep's `brokenRemoteImg` and `skips`.
+Known and not design problems (do not report as regressions): three cloudfront images in two posts return 403 (`brokenRemoteImg`; no copy found in git history, old blog repos or the Wayback Machine); four posts skip heading levels in their source (`skips`).
 
 ## Cleanup
 
