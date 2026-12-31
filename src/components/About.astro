@@ -1,7 +1,6 @@
 ---
 import Avatar from "@components/Avatar.astro";
 import { Icon } from "astro-icon";
-import classNames from "classnames";
 
 type Props = {
   align?: "center" | "start" | "end";
@@ -11,13 +10,13 @@ const { align = "center" }: Props = Astro.props;
 ---
 
 <div
-  class={classNames(
+  class:list={[
     "flex flex-col gap-4",
-    // template string으로 하면 compile 시 사라짐
+    // 클래스 이름을 조합해 만들면 Tailwind가 찾지 못한다
     align === "center" && ["text-center", "items-center"],
     align === "end" && ["text-right", "items-end"],
-    align === "start" && ["text-left", "items-start"]
-  )}
+    align === "start" && ["text-left", "items-start"],
+  ]}
 >
   <Avatar />
   <div class="text-lg">

@@ -1,6 +1,4 @@
 import { defineConfig } from "astro/config";
-// import solid from "@astrojs/solid-js";
-import react from "@astrojs/react";
 import tailwind from "@astrojs/tailwind";
 import prefetch from "@astrojs/prefetch";
 // @ts-ignore
@@ -34,8 +32,6 @@ export default defineConfig({
   },
   site: "https://godsenal.com",
   integrations: [
-    react(),
-    // solid(),
     prefetch(),
     sitemap(),
     tailwind(),

@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import PageLayout from "@/layouts/PageLayout.astro";
 import TagList from "@components/TagList.astro";
-import Toc from "@components/Toc";
+import Toc from "@components/Toc.astro";
 import About from "@components/About.astro";
 import Disqus from "@components/Disqus.astro";
 import type { InferStaticPathsProps } from "@utils/type";
@@ -63,7 +63,7 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
     </div>
   </div>
   <div class="relative mt-10">
-    <Toc client:load headings={headings} />
+    <Toc headings={headings} />
     <div
       data-pagefind-body
       transition:name={`post-content-${entry.id}`}

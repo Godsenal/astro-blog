@@ -1,5 +1,5 @@
 ---
-import Header from "@/components/Header";
+import Header from "@components/Header.astro";
 import { SITE } from "@constants/config";
 import "@/styles/base.css";
 import Search from "@components/Search.astro";
@@ -97,7 +97,7 @@ const imageUrl = new URL(image, Astro.site).href;
   </head>
 
   <body>
-    <Header pathname={pathname} client:visible />
+    <Header pathname={pathname} />
     <Search />
     <div class="max-w-screen-sm sm:mx-auto mx-5">
       <article class="pt-10 pb-20">

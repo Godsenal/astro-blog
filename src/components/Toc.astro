@@ -1,0 +1,55 @@
+---
+import type { MarkdownHeading } from "astro";
+
+type Props = {
+  headings: MarkdownHeading[];
+};
+
+const { headings } = Astro.props;
+---
+
+<div class="absolute left-full h-full hidden xl:block">
+  <nav id="toc" aria-label="목차" class="sticky top-24 left-0">
+    <ul class="m-0 ml-10 p-0 list-none w-60">
+      {
+        headings.map(({ slug, depth, text }) => (
+          <li
+            class="p-0 mt-2 first:mt-0"
+            style={{ paddingLeft: `${depth - 1}rem` }}
+          >
+            <a
+              class="text-gray-500 aria-[current=location]:text-primary aria-[current=location]:font-bold"
+              href={`#${slug}`}
+            >
+              {text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const GAP = 10;
+
+  const updateCurrent = () => {
+    const links = [
+      ...document.querySelectorAll<HTMLAnchorElement>("#toc a"),
+    ];
+    const isPassed = (link: HTMLAnchorElement) => {
+      const id = decodeURIComponent(link.hash.slice(1));
+      const heading = document.getElementById(id);
+      return !!heading && heading.getBoundingClientRect().top <= GAP;
+    };
+
+    const current = links.findLast(isPassed);
+    for (const link of links) {
+      if (link === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+
+  document.addEventListener("scroll", updateCurrent, { passive: true });
+  document.addEventListener("astro:page-load", updateCurrent);
+</script>
