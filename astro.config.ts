@@ -7,6 +7,7 @@ import { customPlugin } from "./customRemarkPlugin";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { pagefindIntegration } from "./pagefindIntegration";
+import { rehypeDemoteHeadings, rehypeWrapTables } from "./rehypePlugins";
 
 // https://astro.build/config
 export default defineConfig({
@@ -28,16 +29,15 @@ export default defineConfig({
       // https://docs.astro.build/en/guides/markdown-content/#heading-ids-and-plugins
       rehypePlugins: [
         rehypeHeadingIds,
-        [
-          rehypeAutolinkHeadings,
-          { properties: { className: ["heading-link"] } },
-        ],
+        rehypeDemoteHeadings,
+        [rehypeAutolinkHeadings, { behavior: "wrap" }],
+        rehypeWrapTables,
       ],
     }),
     shikiConfig: {
       themes: { light: "github-light-high-contrast", dark: "github-dark" },
       defaultColor: false,
-      wrap: true,
+      wrap: false,
     },
   },
 });

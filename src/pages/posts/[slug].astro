@@ -1,116 +1,461 @@
 ---
 import { getCollection, render } from "astro:content";
 import PageLayout from "@/layouts/PageLayout.astro";
-import TagList from "@components/TagList.astro";
 import Toc from "@components/Toc.astro";
-import About from "@components/About.astro";
 import Disqus from "@components/Disqus.astro";
 import type { InferStaticPathsProps } from "@utils/type";
-import { getSortedPost } from "@utils/post";
+import { getSortedPost, parseDate } from "@utils/post";
 
 export async function getStaticPaths() {
   const blogEntries = getSortedPost(await getCollection("post"));
 
+  // 최신 글이 앞에 있다. 이전 글은 더 오래된 글이다.
   return blogEntries.map((entry, i) => ({
     params: { slug: entry.id },
     props: {
       entry,
-      prevPost: blogEntries[i - 1],
-      nextPost: blogEntries[i + 1],
+      olderPost: blogEntries[i + 1],
+      newerPost: blogEntries[i - 1],
     },
   }));
 }
 
 type Props = InferStaticPathsProps<typeof getStaticPaths>;
 
-const { entry, prevPost, nextPost } = Astro.props;
+const { entry, olderPost, newerPost } = Astro.props;
 
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const { year, month, day } = parseDate(entry.data.date);
+const yearText = String(year);
+const tags = entry.data.tags || [];
+const near = [
+  { post: olderPost, label: "이전 글", side: "older" },
+  { post: newerPost, label: "다음 글", side: "newer" },
+].filter(({ post }) => post);
 ---
-
-<script is:inline src="/balance-text.js"></script>
-<script is:inline>
-  window.balanceText();
-</script>
 
 <PageLayout
   title={entry.data.title}
   description={remarkPluginFrontmatter.excerpt}
-  keywords={(entry.data.tags || []).join(",")}
+  keywords={tags.join(",")}
   article
 >
-  <div class="sm:mt-10">
-    <h1
-      data-pagefind-meta="title"
-      class="balance-text text-4xl font-bold mx-auto"
-      transition:name={`post-title-${entry.id}`}
-    >
-      {entry.data.title}
-    </h1>
-    <div class="flex justify-end font-bold">
-      <div class="mt-5 flex flex-col gap-2 text-right">
-        <div>
-          <TagList tags={entry.data.tags || []} />
+  <main class="wrap post">
+    <h1 data-pagefind-meta="title">{entry.data.title}</h1>
+    <div class="cols">
+      <div class="side">
+        <div class="stamp">
+          <a class="num" href={`/#y${yearText}`} aria-label={`${yearText}년 글 목록`}>
+            {yearText.slice(0, 2)}<b>{yearText.slice(2)}</b>
+          </a>
+          <div class="meta">
+            <time datetime={entry.data.date} data-pagefind-meta="date[datetime]">
+              {month}월 {day}일
+            </time>
+            <span>{Math.floor(remarkPluginFrontmatter.minutesRead)}분</span>
+            {
+              tags.length > 0 && (
+                <div class="tags">
+                  {tags.map((tag) => (
+                    <a href={`/tags/${tag}/`}>{tag}</a>
+                  ))}
+                </div>
+              )
+            }
+          </div>
         </div>
-        <div class="text-sm flex justify-end items-center gap-1 text-green">
-          <span>{entry.data.date}</span>
-          <span>·</span>
-          <span>
-            {Math.floor(remarkPluginFrontmatter.minutesRead)}분
-          </span>
-        </div>
+        {headings.length > 0 && <Toc headings={headings} />}
       </div>
-    </div>
-  </div>
-  <div class="relative mt-10">
-    <Toc headings={headings} />
-    <div
-      data-pagefind-body
-      transition:name={`post-content-${entry.id}`}
-      class="prose prose-lg max-w-full prose-headings:relative prose-pre:m-0 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none"
-    >
-      <Content />
-    </div>
-  </div>
-  <nav
-    class="mt-10 flex justify-center gap-2 flex-wrap sm:flex-nowrap sm:justify-between"
-  >
-    {
-      prevPost && (
-        <div class="flex-1">
-          <a class="btn w-full" href={`/posts/${prevPost.id}`}>
-            <span class="line-clamp-2">
-              {"<<"} {prevPost.data.title}
-            </span>
-          </a>
+      <article>
+        {headings.length > 0 && <Toc headings={headings} folded />}
+        <div class="prose" data-pagefind-body>
+          <Content />
         </div>
-      )
-    }
-    {
-      nextPost && (
-        <div class="flex-1">
-          <a class="btn w-full" href={`/posts/${nextPost.id}`}>
-            <span class="line-clamp-2">
-              {nextPost.data.title} {">>"}
-            </span>
+      </article>
+    </div>
+    <nav class="near" aria-label="이전 글과 다음 글">
+      {
+        near.map(({ post, label, side }) => (
+          <a class={side} href={`/posts/${post!.id}/`}>
+            <small>{label}</small>
+            <b>{parseDate(post!.data.date).year}</b>
+            <span>{post!.data.title}</span>
           </a>
+        ))
+      }
+    </nav>
+    <div class="tail">
+      <section class="author" aria-label="글쓴이">
+        <img src="/me.webp" alt="" width="56" height="56" />
+        <div>
+          <p>
+            안녕하세요. Godsenal 입니다.<br />열심히 공부하고 개발하며 얻는
+            것들을 이 사이트에 정리하고 있습니다.
+          </p>
+          <div class="links">
+            <a href="https://github.com/godsenal">GitHub</a>
+            <a href="https://www.linkedin.com/in/taehee-lee-106b83116">LinkedIn</a>
+          </div>
         </div>
-      )
-    }
-  </nav>
-  <div class="mt-10 p-4 bg-surface rounded-lg">
-    <About align="end" />
-  </div>
-  <div class="mt-10">
-    <Disqus />
-  </div>
+      </section>
+      <section class="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">댓글</h2>
+        <Disqus />
+      </section>
+    </div>
+  </main>
 </PageLayout>
 
+<style>
+  .post {
+    padding: 56px 0 120px;
+  }
+
+  h1 {
+    margin-bottom: 56px;
+    font-size: var(--text-title);
+    font-weight: var(--text-title--font-weight);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .stamp .num {
+    --n: var(--text-title-year);
+    position: relative;
+    display: block;
+    width: max-content;
+    margin-bottom: 22px;
+  }
+
+  .stamp .num::after {
+    content: "";
+    position: absolute;
+    inset: -10px 0;
+  }
+
+  .stamp .num b {
+    font-weight: inherit;
+    color: var(--green);
+  }
+
+  @media (hover: hover) {
+    .stamp .num:hover {
+      color: var(--green);
+    }
+  }
+
+  .meta {
+    font-size: var(--text-meta);
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .meta > :is(time, span) {
+    display: block;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    margin-top: 2px;
+  }
+
+  .tags a,
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--green);
+  }
+
+  .near {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 96px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  .near a {
+    display: block;
+  }
+
+  .near .newer {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .near small {
+    display: block;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  .near b {
+    display: block;
+    margin: 16px 0 14px;
+    font-size: var(--text-near-year);
+    font-weight: var(--text-near-year--font-weight);
+    line-height: var(--text-near-year--line-height);
+    letter-spacing: var(--text-near-year--letter-spacing);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .near span {
+    display: block;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  @media (hover: hover) {
+    .near a:hover {
+      color: var(--green);
+    }
+  }
+
+  .tail {
+    display: grid;
+    gap: 64px;
+    margin: 88px 0 0 calc(216px + 48px);
+  }
+
+  .author {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    max-width: 720px;
+  }
+
+  .author img {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .author p {
+    line-height: 1.65;
+  }
+
+  .links {
+    display: flex;
+    gap: 20px;
+  }
+
+  .comments h2 {
+    margin-bottom: 16px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 1023px) {
+    .post h1 {
+      margin-bottom: 28px;
+    }
+
+    .cols {
+      display: block;
+    }
+
+    .stamp {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 16px;
+    }
+
+    .stamp .num {
+      margin-bottom: 0;
+    }
+
+    .meta {
+      display: contents;
+      line-height: 1.6;
+    }
+
+    .tags {
+      flex-basis: 100%;
+      margin: 2px 0 -8px;
+    }
+
+    .tail {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 759px) {
+    .post {
+      padding: 28px 0 80px;
+    }
+
+    .post h1 {
+      margin-bottom: 22px;
+    }
+
+    .stamp {
+      gap: 0 18px;
+    }
+
+    .near {
+      gap: 16px;
+      margin-top: 64px;
+      padding-top: 28px;
+    }
+
+    .near span {
+      font-size: 17px;
+    }
+
+    .tail {
+      margin: 72px 0 0;
+      gap: 56px;
+    }
+  }
+</style>
+
 <style is:global>
+  .prose {
+    margin-top: -7px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose > * + * {
+    margin-top: 1.15em;
+  }
+
+  .prose > * {
+    max-width: 720px;
+  }
+
+  .prose > :is(pre, .tbl, .remark-code-title, iframe),
+  .prose > p:has(> img) {
+    max-width: 100%;
+  }
+
+  .prose :is(h2, h3, h4) {
+    font-weight: 700;
+  }
+
+  .prose h2 {
+    margin-top: 2.3em;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+
+  .prose h3 {
+    margin-top: 2em;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+  }
+
+  .prose :is(h4, h5, h6) {
+    margin-top: 1.8em;
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+  }
+
+  .prose h2 + * {
+    margin-top: 0.7em;
+  }
+
+  .prose :is(h3, h4, h5, h6) + * {
+    margin-top: 0.6em;
+  }
+
+  .prose :is(h2 + h3, h3 + h4, h2 + h4) {
+    margin-top: 1em;
+  }
+
+  .prose a {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .prose :is(h2, h3, h4, h5, h6) a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .prose :is(h2, h3, h4, h5, h6) a:hover {
+      color: var(--green);
+    }
+  }
+
+  .prose strong {
+    font-weight: 700;
+  }
+
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.3em;
+  }
+
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.5em;
+  }
+
+  .prose li + li,
+  .prose li > :is(ul, ol) {
+    margin-top: 0.3em;
+  }
+
+  .prose li::marker {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+  }
+
   .prose :not(pre) > code {
-    padding: 1px 8px;
+    padding: 0.18em 0.4em;
     border-radius: 4px;
     background: var(--surface);
+  }
+
+  .prose pre {
+    padding: 20px 22px;
+    border-radius: 8px;
+    background: var(--code) !important;
+    overflow-x: auto;
+    font-size: var(--text-code);
+    line-height: var(--text-code--line-height);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    overflow-wrap: normal;
+  }
+
+  .prose pre code {
+    font-size: inherit;
+  }
+
+  .astro-code {
+    color: var(--ink) !important;
   }
 
   .astro-code span {
@@ -126,56 +471,91 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
     color: var(--muted);
   }
 
-  /* 
-    https://stackoverflow.com/questions/10732690/offsetting-an-html-anchor-to-adjust-for-fixed-header
-    anchor 이동시 header가 가리지 않도록 하는 hack
-  */
-  .prose h1::before,
-  h2::before,
-  h3::before,
-  h4::before,
-  h5::before,
-  h6::before {
-    content: "";
-    display: block;
-    height: 80px;
-    margin-top: -80px;
-  }
-
-  a.heading-link {
-    position: absolute;
-    top: 80px;
-    bottom: 0;
-    left: 0;
-    right: 0;
-  }
-
-  a.heading-link:hover > .icon.icon-link {
-    display: block;
-  }
-
-  .icon.icon-link {
-    display: none;
-  }
-
-  .icon.icon-link::before {
-    display: block;
-    content: "#";
-
-    width: 1em;
-    margin-left: -1em;
-    font-size: 0.9em;
-  }
-
-  .remark-code-title {
+  .prose .remark-code-title {
+    padding: 10px 22px;
     border-bottom: 1px solid var(--line);
+    border-radius: 8px 8px 0 0;
     background: var(--code);
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem 0.5rem 0 0;
-    font-weight: bold;
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    font-weight: 600;
   }
 
-  .remark-code-title + pre {
-    border-radius: 0 0 0.5rem 0.5rem;
+  .prose .remark-code-title + pre {
+    margin-top: 0;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .prose blockquote {
+    margin-top: 1.5em;
+    padding: 14px 20px;
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .prose blockquote + * {
+    margin-top: 1.5em;
+  }
+
+  .prose blockquote > * + * {
+    margin-top: 0.8em;
+  }
+
+  .prose .tbl {
+    overflow-x: auto;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .prose th {
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .prose td {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prose :is(th, td) {
+    padding: 11px 16px 11px 0;
+    vertical-align: top;
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .prose iframe {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  .prose hr {
+    border-color: var(--line);
   }
 </style>
+
+<script>
+  const setScrollableFocus = () => {
+    for (const box of document.querySelectorAll<HTMLElement>(".prose pre, .prose .tbl")) {
+      if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
+    }
+  };
+
+  // 웹 글꼴이 늦게 들어오면 줄 길이가 바뀌므로 그때 한 번 더 잰다.
+  document.addEventListener("astro:page-load", () => {
+    setScrollableFocus();
+    document.fonts.ready.then(setScrollableFocus);
+  });
+  addEventListener("resize", setScrollableFocus);
+</script>
