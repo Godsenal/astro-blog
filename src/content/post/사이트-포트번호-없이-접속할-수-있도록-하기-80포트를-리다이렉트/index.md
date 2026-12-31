@@ -2,7 +2,7 @@
 title: 사이트 포트번호 없이 접속할 수 있도록 하기 - 80포트를 리다이렉트
 date: '2018-03-20'
 categories:
-  - development
+  - dev
 tags:
   - web
   - server
