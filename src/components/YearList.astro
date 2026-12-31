@@ -1,0 +1,195 @@
+---
+import { getCollection } from "astro:content";
+import { getPostsWithMatters, getSortedPost, parseDate } from "@utils/post";
+
+const posts = (await getPostsWithMatters(getSortedPost(await getCollection("post")))).map(
+  (post) => ({ ...post, ...parseDate(post.data.date) })
+);
+const years = [...new Set(posts.map(({ year }) => year))];
+const [latest] = posts;
+---
+
+<main class="wrap years">
+  <h1 class="sr-only">Godsenal 개발 기록</h1>
+  <div class="cent num" aria-hidden="true">20</div>
+  <div>
+    {
+      years.map((year) => (
+        <section class="year" id={`y${year}`}>
+          <h2 class="num">
+            <span class="sr-only">{year}년</span>
+            <span aria-hidden="true"><span class="c">{String(year).slice(0, 2)}</span>{String(year).slice(2)}</span>
+          </h2>
+          <ol>
+            {posts
+              .filter((post) => post.year === year)
+              .map((post) => (
+                <li class:list={[post === latest && "new"]}>
+                  <a href={`/posts/${post.id}/`}>
+                    <time datetime={post.data.date}>
+                      {post.month}월 {post.day}일
+                    </time>
+                    <span>{post.data.title}</span>
+                    {post === latest && <p>{post.frontMatter.lead}</p>}
+                  </a>
+                </li>
+              ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</main>
+
+<style>
+  /* 앞 두 자리 "20"은 멈춰 있고 연도마다 뒤 두 자리가 붙었다가 밀려난다. */
+  .years {
+    display: grid;
+    grid-template-columns: var(--half) 1fr;
+    padding: 64px 0 120px;
+  }
+
+  .cent,
+  .year h2 {
+    position: sticky;
+    top: 116px;
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: calc(var(--half) + 40px) minmax(0, 1fr);
+    align-items: start;
+    min-height: calc(var(--n) * 0.74);
+  }
+
+  .year + .year {
+    margin-top: 88px;
+  }
+
+  .year h2 .c {
+    display: none;
+  }
+
+  .year.on h2 {
+    color: var(--green);
+  }
+
+  ol {
+    margin-top: -14px;
+  }
+
+  li a {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    padding: 9px 0;
+    font-size: var(--text-row);
+    line-height: var(--text-row--line-height);
+  }
+
+  li a span {
+    font-weight: var(--text-row--font-weight);
+  }
+
+  time {
+    font-size: 16px;
+    line-height: 28px;
+    color: var(--muted);
+  }
+
+  li.new a {
+    display: block;
+    padding: 9px 0 0;
+  }
+
+  .new a time {
+    display: block;
+  }
+
+  .new a span {
+    display: block;
+    margin: 4px 0 12px;
+    font-size: var(--text-lead);
+    font-weight: var(--text-lead--font-weight);
+    line-height: var(--text-lead--line-height);
+    letter-spacing: var(--text-lead--letter-spacing);
+    text-wrap: balance;
+  }
+
+  .new p {
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    li a:hover span {
+      color: var(--green);
+    }
+  }
+
+  @media (max-width: 759px) {
+    .years {
+      display: block;
+      padding: 36px 0 80px;
+    }
+
+    .cent {
+      display: none;
+    }
+
+    .year {
+      display: block;
+    }
+
+    .year + .year {
+      margin-top: 64px;
+    }
+
+    .year h2 {
+      position: static;
+    }
+
+    .year h2 .c {
+      display: inline;
+    }
+
+    ol {
+      margin-top: 22px;
+    }
+
+    li a {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+
+    time {
+      line-height: 26px;
+    }
+  }
+</style>
+
+<script>
+  // 보고 있는 연도의 숫자만 초록으로 칠한다. 스크립트가 없으면 이 표시만 빠진다.
+  let queued = 0;
+
+  const update = () => {
+    queued = 0;
+    const years = [...document.querySelectorAll<HTMLElement>(".year")];
+    if (years.length === 0) return;
+    const line = innerWidth < 760 ? innerHeight * 0.4 : 200;
+    let current = 0;
+    years.forEach((year, i) => {
+      if (year.getBoundingClientRect().top <= line) current = i;
+    });
+    const root = document.documentElement;
+    if (scrollY > 0 && innerHeight + scrollY >= root.scrollHeight - 2) {
+      current = years.length - 1;
+    }
+    years.forEach((year, i) => year.classList.toggle("on", i === current));
+  };
+
+  const schedule = () => {
+    queued ||= requestAnimationFrame(update);
+  };
+
+  document.addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  document.addEventListener("astro:page-load", update);
+</script>

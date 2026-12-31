@@ -14,7 +14,8 @@ type Props = {
   article?: boolean;
   image?: string;
   noindex?: boolean;
-  legacy?: boolean;
+  /** 다른 주소와 같은 내용을 보여 줄 때 그 주소 */
+  canonical?: string;
 };
 
 const SiteName = "Godsenal";
@@ -26,11 +27,11 @@ const {
   article,
   image = "/og-image.png",
   noindex = false,
-  legacy = false,
+  canonical,
 } = Astro.props;
 
 const { pathname } = Astro.url;
-const canonicalUrl = new URL(pathname, Astro.site).href;
+const canonicalUrl = new URL(canonical ?? pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 ---
 
@@ -118,16 +119,6 @@ const imageUrl = new URL(image, Astro.site).href;
   <body>
     <Header pathname={pathname} />
     <Search />
-    {
-      legacy ? (
-        <div class="wrap">
-          <article class="legacy">
-            <slot />
-          </article>
-        </div>
-      ) : (
-        <slot />
-      )
-    }
+    <slot />
   </body>
 </html>

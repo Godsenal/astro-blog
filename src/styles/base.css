@@ -8,6 +8,9 @@
 */
 :root {
   color-scheme: light;
+  /* 홈과 목록 화면의 왼쪽 열은 홈 연도 글자 크기에 맞춘다. */
+  --n: var(--text-year);
+  --half: calc(var(--n) * 1.262);
   --bg: #ffffff;
   --ink: #17191b;
   --muted: #5a6066;
@@ -200,23 +203,5 @@
     white-space: nowrap;
     margin-left: -0.065em;
     transition: color 150ms;
-  }
-
-  .legacy {
-    max-width: 640px;
-    margin-inline: auto;
-    padding: 40px 0 80px;
-  }
-
-  .title {
-    @apply text-2xl font-bold text-green;
-  }
-
-  .tag {
-    @apply border-b-2 border-dashed border-line font-bold;
-  }
-
-  .btn {
-    @apply inline-flex min-h-12 items-center justify-center rounded-lg border border-ink px-4 text-center text-sm font-semibold hover:bg-ink hover:text-bg;
   }
 }

@@ -38,7 +38,7 @@ export const getPostsWithMatters = (posts: CollectionEntry<"post">[]) => {
       frontMatter: (await render(v)).remarkPluginFrontmatter as Record<
         string,
         any
-      > & { minutesRead: number; excerpt: string },
+      > & { minutesRead: number; excerpt: string; lead: string },
     }))
   );
 };

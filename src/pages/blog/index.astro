@@ -1,0 +1,9 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import YearList from "@components/YearList.astro";
+---
+
+<!-- 홈과 같은 목록이라 검색 엔진에는 홈만 알린다. /blog/2/ 는 public/_redirects 에서 여기로 보낸다. -->
+<PageLayout title="Blog" canonical="/">
+  <YearList />
+</PageLayout>
