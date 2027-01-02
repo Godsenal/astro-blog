@@ -60,7 +60,7 @@ module.exports = {
 
 이렇게 옵션을 주면, 중복되는 그 라이브러리를 `index`와 `another`에서 제거하고 다른 하나의 번들로 만들어 준다.
 
-![](https://d2mxuefqeaa7sj.cloudfront.net/s_304CE8625C19007CDE25F36D0015DC761F4006E03053F7DAB70C9EE5274CB846_1539243625475_splitting.PNG)
+![webpack 4.29.3 빌드 결과의 파일 이름과 크기. another.bundle.js 6.93 KiB, index.bundle.js 7.05 KiB, 공통 라이브러리를 묶은 vendors~another~index.bundle.js 547 KiB](/assets/posts/image/webpack-split-chunks.svg)
 
 가장 간단한 코드 스플리팅이고 이런 방식으로 third-party 라이브러리를 따로 번들해주면 도움이 될 것이다.
 
