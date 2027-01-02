@@ -40,7 +40,7 @@ bar(5);
 
 이러한 코드가 있을 때 Call Stack을 보면,
 
-![img](https://d2mxuefqeaa7sj.cloudfront.net/s_50722767004B6B978519EFCAC1DC1BB49515C24C4A99A756EAE77665267F6F27_1529896613288_.PNG)
+![bar(5)를 실행할 때의 Call Stack. 전역 코드 위에 bar(5)와 foo(5, 5)가 차례로 쌓이고, foo가 25를 반환하며 빠진 자리에 console.log(25)가 쌓였다 빠진 뒤 bar와 전역 코드가 빠진다](/assets/posts/image/event-loop-call-stack.svg)
 
 이런식으로 동작한다. Call Stack안에 각 항목들은 **Stack Frame**이라고 부른다. 대게 이러한 동작들은 ms안에 끝난다.
 
@@ -53,7 +53,7 @@ function foo() {
 foo();
 ```
 
-![img](https://d2mxuefqeaa7sj.cloudfront.net/s_50722767004B6B978519EFCAC1DC1BB49515C24C4A99A756EAE77665267F6F27_1529896984363_image.png)
+![foo.js를 Node.js로 실행한 결과. RangeError: Maximum call stack size exceeded 에러와 함께 foo 호출이 반복해서 찍힌다](/assets/posts/image/event-loop-stack-overflow.svg)
 
 ## 동시성과 Event Loop
 
